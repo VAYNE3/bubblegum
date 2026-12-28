@@ -33,7 +33,7 @@ home.engine.english|English|انگلیسی
 home.engine.small|Built-in model. The accurate one is {{size}}.|مدل داخلی. مدل دقیق {{size}} است.
 home.engine.get|Download the accurate English model|دانلود مدل دقیق انگلیسی
 home.engine.downloading|{{percent}}% of {{size}}|{{percent}}٪ از {{size}}
-home.engine.ready|Accurate model, on this Mac|مدل دقیق، روی همین مک
+home.engine.ready|Accurate model, on your computer|مدل دقیق، روی همین دستگاه
 home.engine.failed|Download stopped. Try again.|دانلود متوقف شد. دوباره امتحان کن.
 snippets.title|Snippets|عبارت‌های آماده
 snippets.description|Say a short phrase, get the full text.|یک عبارت کوتاه بگو، متن کاملش نوشته شود.

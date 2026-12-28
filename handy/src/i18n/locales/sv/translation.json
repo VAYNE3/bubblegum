@@ -1024,7 +1024,7 @@
       "failed": "Download stopped. Try again.",
       "get": "Download the accurate English model",
       "name": "Parakeet",
-      "ready": "Accurate model, on this Mac",
+      "ready": "Accurate model, on your computer",
       "small": "Built-in model. The accurate one is {{size}}."
     },
     "hold_or_toggle": "Hold <keys/> and talk, or tap it to go hands-free.",

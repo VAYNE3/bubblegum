@@ -1041,7 +1041,7 @@
       "small": "Built-in model. The accurate one is {{size}}.",
       "get": "Download the accurate English model",
       "downloading": "{{percent}}% of {{size}}",
-      "ready": "Accurate model, on this Mac",
+      "ready": "Accurate model, on your computer",
       "failed": "Download stopped. Try again.",
       "name": "Parakeet"
     }
