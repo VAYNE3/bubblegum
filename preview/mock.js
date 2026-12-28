@@ -9,15 +9,18 @@
     "سلام، جلسه‌ی فردا رو می‌ندازیم ساعت سه بعدازظهر. لطفاً فایل طراحی رو هم تا قبلش بفرست.",
     "Let's ship the new onboarding on Thursday, and keep Friday free for whatever breaks.",
     "این فیچر جدید خیلی خوبه، ولی باید پرفورمنسش رو روی گوشی‌های قدیمی‌تر هم تست کنیم.",
+    "Thanks for the notes. I moved the chart up and cut the second paragraph.",
+    "یه یادداشت برای خودم: فردا صبح قبل از جلسه نسخه‌ی جدید رو برای تیم بفرستم.",
+    "Can we move the call to four? I'm on the train until half past three.",
   ];
-  const entry = (i) => ({ id: 90 - i, file_name: `a${i}.wav`, timestamp: Math.floor(Date.now() / 1000) - i * 5400 - 300, saved: i === 1, title: "", transcription_text: texts[i % 3], post_processed_text: null, post_process_prompt: null, post_process_requested: false, source_name: null });
+  const entry = (i) => ({ id: 90 - i, file_name: `a${i}.wav`, timestamp: Math.floor(Date.now() / 1000) - i * 5400 - 300, saved: i === 1, title: "", transcription_text: texts[i % texts.length], post_processed_text: null, post_process_prompt: null, post_process_requested: false, source_name: null });
   const key = (id, b) => ({ id, name: id, description: "", default_binding: b, current_binding: b });
   const model = (o) => ({ description: "", filename: "x", source: "Local", size_mb: 79, is_downloaded: false, is_downloading: false, partial_size: 0, accuracy_score: 0.9, speed_score: 0.9, supports_translation: false, is_recommended: false, supported_languages: ["en"], supports_language_selection: false, is_custom: false, supports_streaming: true, supports_language_detection: false, ...o });
   const prov = (id, label) => ({ id, label, base_url: "", allow_base_url_edit: false, models_endpoint: null, supports_structured_output: true, api_format: "open_ai" });
   const settings = {
     bindings: { transcribe: key("transcribe", "option+space"), transcribe_with_post_process: key("transcribe_with_post_process", "option+shift+space"), edit_selection: key("edit_selection", "ctrl+shift+space"), cancel: key("cancel", "escape") },
     shortcut_activation: "hold_or_toggle", hold_threshold_ms: 300, audio_feedback: true, audio_feedback_volume: 0.6, sound_theme: "marimba", selected_model: "bubblegum-duo", onboarding_completed: !q.has("onboarding"),
-    selected_language: "auto", spoken_languages: ["fa", "en"], custom_words: ["Bubblegum", "Lexika", "ویسپر"], theme: q.get("theme") || "light",
+    selected_language: "auto", spoken_languages: ["fa", "en"], custom_words: ["Bubblegum", "Parakeet", "ویسپر"], theme: q.get("theme") || "light",
     snippets: [{ trigger: "my email", text: "hello@example.com" }, { trigger: "خط بعدی", text: "\n" }, { trigger: "پاراگراف جدید", text: "\n\n" }, { trigger: "next line", text: "\n" }, { trigger: "new paragraph", text: "\n\n" }],
     post_process_enabled: true, post_process_provider_id: "apple_intelligence", post_process_providers: [prov("openai", "OpenAI"), prov("apple_intelligence", "Apple Intelligence")], post_process_api_keys: {}, post_process_models: {}, post_process_prompts: [{ id: "default_improve_transcriptions", name: "Improve Transcriptions", prompt: "Clean this transcript.\n${output}" }], post_process_selected_prompt_id: "default_improve_transcriptions",
     overlay_style: "live", overlay_position: "bottom", history_limit: 100, recording_retention_period: "preserve_limit", model_unload_timeout: "never", paste_method: "ctrl_v", clipboard_handling: "dont_modify", auto_submit_key: "enter", vad_enabled: true, vad_backend: "silero", long_form_chunking: true, show_tray_icon: true, app_language: "en", keyboard_implementation: "handy_keys", language_detection: "auto", debug_mode: q.has("debug"), word_correction_threshold: 0.18, typing_tool: "auto",

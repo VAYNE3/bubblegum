@@ -1,6 +1,6 @@
 # Bubblegum: working notes
 
-Mac dictation app. Handy v0.10.3 (Tauri 2, Rust and React) with tinyasr for Persian and Parakeet for English.
+Dictation app for Mac and Windows. Handy v0.10.3 (Tauri 2, Rust and React) with tinyasr for Persian and Parakeet for English.
 The interface is English only. Persian is only something the app hears and types.
 
 ## Where things are
@@ -12,7 +12,7 @@ The interface is English only. Persian is only something the app hears and types
 | `handy/src-tauri/crates/tinyasr/` | Persian engine used by the app. `tinyasr/` is an identical copy used by `bench/`: change both |
 | `handy/src-tauri/resources/bubblegum/` | Bundled models (`fa.tzf`, `en-fa.tzf`) |
 | `i18n/build.py`, `i18n/new.txt` | Generate the app's strings. Edit these, not the locale files, then run `python3 i18n/build.py` here |
-| `preview/` | The interface in a browser with a fake backend |
+| `preview/` | The interface in a browser with a fake backend. `node shots.mjs` there remakes the README pictures in `docs/screens/` |
 | `bench/`, `data/*.py`, `train/` | Accuracy, CPU and training scripts |
 
 Not in git, only on the Mac: `data/` (7 GB of audio), `ck/` (training checkpoints), `dl/` (Parakeet), `.venv/`, caches.
@@ -22,12 +22,16 @@ Not in git, only on the Mac: `data/` (7 GB of audio), `ck/` (training checkpoint
 ```bash
 source env.sh && cd handy
 bunx tauri build --bundles app -- --offline   # app lands in $TMPDIR/target-handy/release/bundle/macos
+bunx tauri build --target universal-apple-darwin --bundles app -- --offline   # Apple Silicon and Intel, for releases
 bunx tsc --noEmit; bunx eslint src; bun run check:translations; bun run check:color-fallbacks
 cd src-tauri && cargo test --offline
 ```
 
 `env.sh` keeps build caches in the temp folder; a restart may clear them, and then the first build needs the network
 (leave out `--offline`).
+
+Windows is built on GitHub: `gh workflow run windows.yml`, then download the `windows` artifact. The run installs the app
+and has it transcribe an English sentence.
 
 ## Accessibility on macOS 27.3 and later
 
