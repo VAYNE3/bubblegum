@@ -20,8 +20,8 @@
     "history": "歷史紀錄",
     "debug": "偵錯",
     "about": "關於",
-    "home": "Home",
-    "dictionary": "Dictionary"
+    "dictionary": "Dictionary",
+    "home": "Home"
   },
   "onboarding": {
     "customModelDescription": "官方不支援",
@@ -87,7 +87,8 @@
       "hintBoth": "請允許兩項權限以繼續",
       "hintMicrophone": "請允許麥克風以繼續",
       "welcomeBack": "歡迎回來，我們從上次中斷的地方繼續。",
-      "relaunch": "之後快捷鍵沒有反應嗎？<relaunch>重新啟動 Bubblegum</relaunch>，就會直接回到這裡。"
+      "relaunch": "之後快捷鍵沒有反應嗎？<relaunch>重新啟動 Bubblegum</relaunch>，就會直接回到這裡。",
+      "addToList": "In System Settings, press +, pick Bubblegum and allow it for all apps. Already on the list? Remove it with − first, then add it again."
     },
     "shell": {
       "back": "返回",
@@ -352,8 +353,8 @@
             "description": "可選：專用快捷鍵，使用時一律對轉錄結果套用 AI 後處理"
           },
           "edit_selection": {
-            "name": "Voice Edit Shortcut",
-            "description": "Select text anywhere, hold this and say what to change: “make it shorter”, “translate to English”. With nothing selected, it writes what you ask for."
+            "description": "Select text anywhere, hold this and say what to change: “make it shorter”, “translate to English”. With nothing selected, it writes what you ask for.",
+            "name": "Voice Edit Shortcut"
           }
         },
         "errors": {
@@ -1010,59 +1011,59 @@
     "recorderBlocked": "目前無法錄製快捷鍵——macOS 的 Secure Input 正在阻擋按鍵事件。請先解決 Secure Input 警告。",
     "dismiss": "關閉"
   },
+  "app": {
+    "name": "Bubblegum"
+  },
   "home": {
-    "engine": {
-      "small": "Built-in model. The accurate one is {{size}}.",
-      "name": "Parakeet",
-      "ready": "Accurate model, on this Mac",
-      "english": "English",
-      "failed": "Download stopped. Try again.",
-      "downloading": "{{percent}}% of {{size}}",
-      "get": "Download the accurate English model"
-    },
-    "languages": {
-      "en": "English",
-      "fa": "Persian",
-      "auto": "Auto"
-    },
-    "paceNote": "Typing is about 40",
-    "total": "{{words}} in all",
-    "saved": "Minutes saved",
-    "listening": "Listening",
-    "savedNote": "Compared with typing",
-    "hold_or_toggle": "Hold <keys/> and talk, or tap it to go hands-free.",
     "activity": "Last four weeks",
     "activityLabel": "Words a day over the last four weeks, {{words}} at most",
-    "working": "Writing it down",
-    "streak": "days in a row",
-    "language": "Language",
-    "seeAll": "See all",
-    "wordsToday": "Words today",
-    "pace": "Words a minute",
     "empty": "What you say shows up here.",
-    "recent": "Recent",
-    "ready": "Say it, don't type it",
+    "engine": {
+      "downloading": "{{percent}}% of {{size}}",
+      "english": "English",
+      "failed": "Download stopped. Try again.",
+      "get": "Download the accurate English model",
+      "name": "Parakeet",
+      "ready": "Accurate model, on this Mac",
+      "small": "Built-in model. The accurate one is {{size}}."
+    },
+    "hold_or_toggle": "Hold <keys/> and talk, or tap it to go hands-free.",
+    "language": "Language",
+    "languages": {
+      "auto": "Auto",
+      "en": "English",
+      "fa": "Persian"
+    },
+    "listening": "Listening",
+    "pace": "Words a minute",
+    "paceNote": "Typing is about 40",
     "push_to_talk": "Hold <keys/> and talk. Let go, and it's typed.",
-    "toggle": "Tap <keys/> and talk. Tap again, and it's typed."
-  },
-  "snippets": {
-    "remove": "Remove “{{trigger}}”",
-    "duplicate": "“{{trigger}}” is already here",
-    "paragraph": "New paragraph",
-    "description": "Say a short phrase, get the full text.",
-    "lineBreak": "New line",
-    "text": "Type this",
-    "add": "Add snippet",
-    "title": "Snippets",
-    "empty": "No snippets yet. Try “my email” for your address.",
-    "trigger": "When I say"
+    "ready": "Say it, don't type it",
+    "recent": "Recent",
+    "saved": "Minutes saved",
+    "savedNote": "Compared with typing",
+    "seeAll": "See all",
+    "streak": "days in a row",
+    "toggle": "Tap <keys/> and talk. Tap again, and it's typed.",
+    "total": "{{words}} in all",
+    "wordsToday": "Words today",
+    "working": "Writing it down"
   },
   "model": {
     "duo": {
       "name": "Bubblegum Duo"
     }
   },
-  "app": {
-    "name": "Bubblegum"
+  "snippets": {
+    "add": "Add snippet",
+    "description": "Say a short phrase, get the full text.",
+    "duplicate": "“{{trigger}}” is already here",
+    "empty": "No snippets yet. Try “my email” for your address.",
+    "lineBreak": "New line",
+    "paragraph": "New paragraph",
+    "remove": "Remove “{{trigger}}”",
+    "text": "Type this",
+    "title": "Snippets",
+    "trigger": "When I say"
   }
 }

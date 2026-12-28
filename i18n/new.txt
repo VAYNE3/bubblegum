@@ -48,3 +48,4 @@ snippets.duplicate|“{{trigger}}” is already here|«{{trigger}}» از قبل
 model.duo.name|Bubblegum Duo|بابلگام دوزبانه
 app.name|Bubblegum|بابلگام
 home.engine.name|Parakeet|Parakeet
+onboarding.permissions.addToList|In System Settings, press +, pick Bubblegum and allow it for all apps. Already on the list? Remove it with − first, then add it again.|در تنظیمات سیستم + را بزن، Bubblegum را انتخاب کن و برای همه‌ی برنامه‌ها اجازه بده. اگر از قبل در فهرست است، اول با − حذفش کن و دوباره اضافه کن.

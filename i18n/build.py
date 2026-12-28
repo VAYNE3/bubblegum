@@ -52,6 +52,6 @@ for f in glob.glob('i18n/*.orig.json'):
     d=json.load(open(f))
     for k,v in list(leaves(d)):
         if isinstance(v,str): put(d,k,brand(v))
-    for k in SAME:
+    for k in sorted(SAME):
         if get(en,k) is not None: put(d,k,get(en,k))
     dump(l,d)

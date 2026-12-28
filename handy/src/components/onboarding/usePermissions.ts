@@ -3,9 +3,7 @@ import { useTranslation } from "react-i18next";
 import { platform } from "@tauri-apps/plugin-os";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
-  checkAccessibilityPermission,
   checkMicrophonePermission,
-  requestAccessibilityPermission,
   requestMicrophonePermission,
 } from "tauri-plugin-macos-permissions-api";
 import { notify } from "@/stores/noticeStore";
@@ -26,6 +24,11 @@ export interface Permissions {
   allGranted: boolean;
   /** Asked once already: asking again opens the OS settings instead. */
   microphoneAsked: boolean;
+  /**
+   * Once Accessibility was asked for, what its settings page is: a list to add
+   * Bubblegum to (macOS 27.3 and later) or a switch.
+   */
+  accessibilityPage: "list" | "switch" | null;
   requestMicrophone: () => Promise<void>;
   requestAccessibility: () => Promise<void>;
 }
@@ -36,7 +39,7 @@ const WAITING_TIMEOUT_MS = 15_000;
 
 /** macOS's answers: `[accessibility, microphone]`. */
 const readMac = () =>
-  Promise.all([checkAccessibilityPermission(), checkMicrophonePermission()]);
+  Promise.all([commands.isAccessibilityAllowed(), checkMicrophonePermission()]);
 
 const currentPlatform = (): PermissionPlatform => {
   const p = platform();
@@ -58,6 +61,8 @@ export const usePermissions = (preview: boolean): Permissions => {
     useState<PermissionStatus>("checking");
   const [needed, setNeeded] = useState(false);
   const [microphoneAsked, setMicrophoneAsked] = useState(false);
+  const [accessibilityPage, setAccessibilityPage] =
+    useState<Permissions["accessibilityPage"]>(null);
   const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const errorCountRef = useRef(0);
 
@@ -219,7 +224,9 @@ export const usePermissions = (preview: boolean): Permissions => {
   const requestAccessibility = async () => {
     if (preview) return;
     try {
-      await requestAccessibilityPermission();
+      const asked = await commands.requestAccessibility();
+      if (asked.status === "error") throw new Error(asked.error);
+      setAccessibilityPage(asked.data ? "list" : "switch");
       setAccessibility("waiting");
       startPolling();
     } catch (error) {
@@ -259,6 +266,7 @@ export const usePermissions = (preview: boolean): Permissions => {
     needed,
     allGranted,
     microphoneAsked,
+    accessibilityPage,
     requestMicrophone,
     requestAccessibility,
   };

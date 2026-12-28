@@ -30,7 +30,7 @@
     get_current_model: () => "bubblegum-duo", get_transcription_model_status: () => "bubblegum-duo", get_model_load_status: () => ({ is_loaded: true, current_model: "bubblegum-duo" }),
     get_language_status: () => ({ kind: "auto" }), get_retired_models: () => [], get_active_notices: () => [], get_available_microphones: () => [{ index: "default", name: "Default", is_default: true }], get_available_output_devices: () => [{ index: "default", name: "Default", is_default: true }],
     get_secure_input_status: () => ({ active: false, blocked: false, owner: null }), is_update_checks_locked: () => true, check_custom_sounds: () => ({ start: false, stop: false }), get_available_accelerators: () => ({ transcribe: ["auto"], gpu_devices: [] }), get_available_typing_tools: () => ["auto"], get_app_dir_path: () => "~/Library/Application Support/Bubblegum", get_log_dir_path: () => "~/Library/Logs/Bubblegum", check_apple_intelligence_available: () => true, get_microphone_channels: () => 1, is_language_detector_downloaded: () => true, get_keyboard_implementation: () => "handy_keys",
-    "plugin:app|version": () => "1.0.0", "plugin:app|name": () => "Bubblegum", "plugin:os|locale": () => "en-US", "plugin:macos-permissions|check_accessibility_permission": () => !q.has("perm"), "plugin:macos-permissions|check_microphone_permission": () => !q.has("perm"),
+    "plugin:app|version": () => "1.0.0", "plugin:app|name": () => "Bubblegum", "plugin:os|locale": () => "en-US", is_accessibility_allowed: () => !q.has("perm"), request_accessibility: () => true, "plugin:macos-permissions|check_microphone_permission": () => !q.has("perm"),
   };
   const cbs = new Map(), subs = {}; let n = 1;
   window.__TAURI_INTERNALS__ = {

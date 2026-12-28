@@ -824,6 +824,24 @@ async rescanLocalModels() : Promise<Result<null, string>> {
     else return { status: "error", error: e  as any };
 }
 },
+/**
+ * Whether Bubblegum may control every app. Always true off macOS.
+ */
+async isAccessibilityAllowed() : Promise<boolean> {
+    return await TAURI_INVOKE("is_accessibility_allowed");
+},
+/**
+ * Asks macOS for the permission and opens its settings page. Returns whether that page is a list
+ * to add the app to (macOS 27.3 and later) rather than a switch to turn on.
+ */
+async requestAccessibility() : Promise<Result<boolean, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("request_accessibility") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async updateMicrophoneMode(alwaysOn: boolean) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("update_microphone_mode", { alwaysOn }) };

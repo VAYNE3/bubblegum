@@ -18,7 +18,7 @@ interface PermissionRowProps {
   /** Its turn: the rows are allowed in order, so only this one is live. */
   next: boolean;
   action: string;
-  /** While waiting, what to do in the OS, in place of `why`. */
+  /** Once asked, what to do in the OS, in place of `why`. */
   instruction?: string;
   onRequest: () => void;
 }
@@ -36,6 +36,7 @@ const PermissionRow: React.FC<PermissionRowProps> = ({
 }) => {
   const { t } = useTranslation();
   const waiting = status === "waiting";
+  const showInstruction = !!instruction && status !== "granted";
   return (
     <div className="grid grid-cols-[46px_1fr_minmax(112px,auto)] items-center gap-[18px] py-[18px] [&+&]:border-t [&+&]:border-line">
       {/* A label, not a key: neutral, and "Allowed" alone shows the grant. */}
@@ -48,10 +49,10 @@ const PermissionRow: React.FC<PermissionRowProps> = ({
         </b>
         <p
           className={`mt-[2px] mb-0 text-small leading-[1.45] text-pretty ${
-            waiting && instruction ? "text-text" : "text-ink-2"
+            showInstruction ? "text-text" : "text-ink-2"
           }`}
         >
-          {(waiting && instruction) || why}
+          {showInstruction ? instruction : why}
         </p>
       </div>
       {status === "granted" ? (
@@ -179,7 +180,11 @@ export const Permissions: React.FC<PermissionsProps> = ({
                 ? "onboarding.permissions.openSettings"
                 : "onboarding.permissions.allow",
             )}
-            instruction={micInSettings ? turnOn : undefined}
+            instruction={
+              micInSettings && permissions.microphone === "waiting"
+                ? turnOn
+                : undefined
+            }
             onRequest={() => {
               setMicInSettings(!isMac || permissions.microphoneAsked);
               permissions.requestMicrophone();
@@ -192,8 +197,18 @@ export const Permissions: React.FC<PermissionsProps> = ({
               why={t("onboarding.permissions.accessibility.why")}
               status={permissions.accessibility}
               next={next === "accessibility"}
-              action={t("onboarding.permissions.allow")}
-              instruction={turnOn}
+              action={t(
+                permissions.accessibilityPage
+                  ? "onboarding.permissions.openSettings"
+                  : "onboarding.permissions.allow",
+              )}
+              instruction={
+                permissions.accessibilityPage === "list"
+                  ? t("onboarding.permissions.addToList")
+                  : permissions.accessibilityPage === "switch"
+                    ? turnOn
+                    : undefined
+              }
               onRequest={permissions.requestAccessibility}
             />
           )}
