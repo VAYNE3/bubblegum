@@ -1,0 +1,418 @@
+/* Bubblegum's look: a quiet fog canvas, soft cards packed tight, and one pink
+   aura that glows. Colors come from theme.css. */
+
+/* Persian and Arabic letters only, so Latin text keeps the system font. */
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../assets/fonts/Vazirmatn.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: block;
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+200C-200D, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+:root {
+  --gum-gap: 6px;
+  --gum-radius: 30px;
+  --gum-ink: var(--color-text);
+  --gum-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  :lang(fa) :is(h1, h2, h3, p, b, span, button) {
+    letter-spacing: 0;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 2px;
+  }
+}
+
+/* ---------- shell ---------- */
+.gum-shell {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  grid-template-rows: 38px minmax(0, 1fr) auto;
+  height: 100vh;
+  background: var(--color-canvas);
+}
+.gum-bar {
+  grid-column: 1 / -1;
+}
+.gum-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 0 12px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.gum-rail::-webkit-scrollbar {
+  display: none;
+}
+.gum-rail button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  color: var(--color-ink-2);
+  cursor: pointer;
+  transition:
+    background-color 0.3s var(--gum-ease),
+    color 0.3s var(--gum-ease),
+    transform 0.3s var(--gum-ease);
+}
+.gum-rail button:hover {
+  background: var(--color-background);
+  color: var(--color-text);
+}
+.gum-rail button:active {
+  transform: scale(0.94);
+}
+.gum-rail button[aria-current="page"] {
+  background: var(--color-text);
+  color: var(--color-background);
+}
+.gum-page {
+  min-width: 0;
+  overflow-y: auto;
+  padding-inline-end: 14px;
+}
+
+/* ---------- cards ---------- */
+.gum-card,
+.gum-hero {
+  border-radius: var(--gum-radius);
+  corner-shape: squircle;
+}
+.gum-card {
+  position: relative;
+  background: var(--color-background);
+  padding: 18px 20px;
+}
+@supports (corner-shape: squircle) {
+  .gum-card,
+  .gum-hero {
+    border-radius: calc(var(--gum-radius) * 1.7);
+  }
+}
+.gum-card > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 34px;
+}
+.gum-card h2 {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--color-text);
+}
+.gum-card p {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--color-ink-2);
+}
+.gum-round {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--color-line);
+  color: var(--color-text);
+  cursor: pointer;
+  transition:
+    background-color 0.3s var(--gum-ease),
+    transform 0.3s var(--gum-ease);
+}
+.gum-round:hover {
+  background: var(--color-wash);
+}
+.gum-round:active {
+  transform: scale(0.94);
+}
+.gum-round:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.gum-round-ink {
+  border-color: transparent;
+  background: var(--color-text);
+  color: var(--color-background);
+}
+.gum-round-ink:hover {
+  background: var(--color-text);
+  opacity: 0.86;
+}
+
+/* ---------- home ---------- */
+.gum-home {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--gum-gap);
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+.gum-hero {
+  grid-column: 1 / -1;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  align-items: center;
+  min-height: 250px;
+  background: #ffdbe9;
+  color: #2a0f1c;
+  /* The card is light in both themes, and so are the keys on it. */
+  --color-background: #f7f1f4;
+  --color-text: #17171a;
+  --color-line-strong: rgb(42 15 28 / 0.3);
+}
+/* The aura: still, so it costs nothing while the window is open. */
+.gum-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(46% 78% at 80% 46%, #ff6fb0 0, transparent 100%),
+    radial-gradient(40% 62% at 99% 100%, #ffb38a 0, transparent 100%),
+    radial-gradient(48% 74% at 52% 112%, #ff9ac7 0, transparent 100%),
+    radial-gradient(46% 70% at 30% -14%, #d9c4ff 0, transparent 100%),
+    linear-gradient(100deg, #fbe9f1, #ffd3e6);
+}
+.gum-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  corner-shape: inherit;
+  box-shadow:
+    inset 0 0 26px 3px rgb(255 255 255 / 0.62),
+    inset 0 0 0 1px rgb(255 255 255 / 0.3);
+}
+.gum-hero-text {
+  padding: 26px 8px 26px 30px;
+}
+[dir="rtl"] .gum-hero-text {
+  padding: 26px 30px 26px 8px;
+}
+.gum-hero h1 {
+  font-size: 40px;
+  font-weight: 300;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+:lang(fa) .gum-hero h1 {
+  font-size: 36px;
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+.gum-hero p {
+  margin-top: 10px;
+  max-width: 44ch;
+  font-size: 14.5px;
+  line-height: 2;
+  color: #5b2440;
+}
+.gum-hero-bubble {
+  display: grid;
+  place-items: center;
+}
+.gum-hero-bubble img {
+  width: 206px;
+  height: 206px;
+  transform-origin: 14% 94%;
+  transition: transform 0.9s cubic-bezier(0.3, 1.5, 0.5, 1);
+  filter: drop-shadow(0 20px 22px rgb(150 30 86 / 0.26));
+}
+.gum-hero[data-listening] .gum-hero-bubble img {
+  transform: scale(1.13);
+}
+.gum-pills {
+  display: inline-flex;
+  gap: 4px;
+  margin-top: 18px;
+}
+.gum-pills button {
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 99px;
+  border: 1px solid rgb(42 15 28 / 0.24);
+  font-size: 13.5px;
+  color: #2a0f1c;
+  cursor: pointer;
+  transition:
+    background-color 0.35s var(--gum-ease),
+    color 0.35s var(--gum-ease);
+}
+.gum-pills button:hover {
+  background: rgb(255 255 255 / 0.4);
+}
+.gum-pills button[aria-checked="true"] {
+  border-color: transparent;
+  background: #17171a;
+  color: #fff;
+}
+.gum-hero :focus-visible {
+  outline-color: #17171a;
+}
+
+.gum-stat {
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+  min-height: 142px;
+}
+.gum-stat > div {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  height: 46px;
+  margin: 14px 0 auto;
+}
+.gum-stat > p {
+  padding-top: 12px;
+}
+.gum-number {
+  font-weight: 250;
+  line-height: 1;
+}
+.gum-ruler {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  stroke: var(--color-text);
+  stroke-width: 1;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 18%,
+    #000 82%,
+    transparent
+  );
+}
+.gum-ruler line {
+  opacity: 0.3;
+  vector-effect: non-scaling-stroke;
+}
+.gum-ruler [data-note] {
+  opacity: 0.75;
+}
+.gum-ruler [data-at] {
+  opacity: 1;
+  stroke: var(--color-background-ui);
+  stroke-width: 2.5;
+}
+
+.gum-activity {
+  grid-column: span 4;
+}
+.gum-activity:nth-last-child(2) {
+  grid-column: 1 / -1;
+}
+.gum-activity header b {
+  font-weight: 500;
+  color: var(--color-text);
+}
+.gum-days {
+  display: block;
+  width: 100%;
+  max-height: 150px;
+  margin-top: 8px;
+}
+.gum-days circle {
+  fill: var(--color-ink-3);
+  opacity: 0.55;
+}
+.gum-days [data-lit] {
+  fill: var(--color-text);
+  opacity: 1;
+}
+.gum-days [data-lit][data-today] {
+  fill: var(--color-background-ui);
+}
+
+.gum-english {
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+}
+.gum-english > strong {
+  margin: auto 0;
+  font-size: 34px;
+  font-weight: 100;
+  letter-spacing: -0.045em;
+}
+.gum-english > strong ~ p {
+  margin-top: 0;
+}
+.gum-english > p {
+  margin-top: auto;
+}
+.gum-progress {
+  height: 6px;
+  margin: auto 0 12px;
+  border-radius: 9px;
+  background: var(--color-line);
+  overflow: hidden;
+}
+.gum-progress + p {
+  margin-top: 0;
+}
+.gum-progress i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-background-ui);
+}
+
+.gum-recent {
+  grid-column: 1 / -1;
+}
+.gum-recent li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 0;
+  border-top: 1px solid var(--color-line);
+}
+.gum-recent li:first-child {
+  margin-top: 8px;
+}
+.gum-recent li p {
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--color-text);
+}
+.gum-recent time {
+  font-size: 12px;
+  color: var(--color-ink-2);
+}
+.gum-empty {
+  padding: 14px 0 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gum-shell *,
+  .gum-shell *::before {
+    transition-duration: 1ms !important;
+  }
+}
+
+/* A thin track with a small ink dot, in place of the system's blue knob. */
+.gum-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-text);
+}

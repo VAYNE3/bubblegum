@@ -1,0 +1,50 @@
+sidebar.home|Home|خانه
+sidebar.dictionary|Dictionary|واژه‌نامه
+errors.editFailedTitle|Couldn't Edit the Text|متن ویرایش نشد
+errors.editFailed|Your text is unchanged. Check the service in Smart Edit, then try again.|متنت دست نخورد. سرویس را در «ویرایش هوشمند» بررسی کن و دوباره امتحان کن.
+settings.general.shortcut.bindings.edit_selection.name|Voice Edit Shortcut|میان‌بر ویرایش صوتی
+settings.general.shortcut.bindings.edit_selection.description|Select text anywhere, hold this and say what to change: “make it shorter”, “translate to English”. With nothing selected, it writes what you ask for.|هر جا متنی را انتخاب کن، این را نگه دار و بگو چه تغییری کند: «کوتاه‌ترش کن»، «به انگلیسی ترجمه کن». اگر چیزی انتخاب نشده باشد، همان چیزی را که خواستی می‌نویسد.
+settings.about.acknowledgments.tinyasr.title|tinyasr|tinyasr
+settings.about.acknowledgments.tinyasr.description|Persian speech recognition engine that runs on the device|موتور تشخیص گفتار فارسی روی دستگاه
+settings.about.acknowledgments.tinyasr.details|Persian speech is recognized by tinyasr, by dkaraush, under GPL-3.0. English by NVIDIA's Parakeet.|گفتار فارسی با tinyasr نوشتهٔ dkaraush تبدیل می‌شود، تحت مجوز GPL-3.0. انگلیسی با Parakeet از NVIDIA.
+home.ready|Say it, don't type it|بگو، تایپ نکن
+home.listening|Listening|دارم گوش می‌دهم
+home.working|Writing it down|دارم می‌نویسم
+home.hold_or_toggle|Hold <keys/> and talk, or tap it to go hands-free.|<keys/> را نگه دار و حرف بزن، یا یک بار بزن تا روشن بماند.
+home.push_to_talk|Hold <keys/> and talk. Let go, and it's typed.|<keys/> را نگه دار و حرف بزن. رها کن تا نوشته شود.
+home.toggle|Tap <keys/> and talk. Tap again, and it's typed.|<keys/> را بزن و حرف بزن. دوباره بزن تا نوشته شود.
+home.wordsToday|Words today|کلمهٔ امروز
+home.total|{{words}} in all|{{words}} در کل
+home.pace|Words a minute|کلمه در دقیقه
+home.paceNote|Typing is about 40|تایپ حدود ۴۰ است
+home.saved|Minutes saved|دقیقه صرفه‌جویی
+home.savedNote|Compared with typing|در مقایسه با تایپ
+home.streak|days in a row|روز پشت سر هم
+home.activity|Last four weeks|چهار هفتهٔ گذشته
+home.activityLabel|Words a day over the last four weeks, {{words}} at most|کلمه در روز طی چهار هفتهٔ گذشته، حداکثر {{words}}
+home.recent|Recent|تازه‌ها
+home.seeAll|See all|دیدن همه
+home.empty|What you say shows up here.|هر چه بگویی اینجا می‌آید.
+home.language|Language|زبان
+home.languages.auto|Auto|خودکار
+home.languages.fa|Persian|فارسی
+home.languages.en|English|English
+home.engine.english|English|انگلیسی
+home.engine.small|Built-in model. The accurate one is {{size}}.|مدل داخلی. مدل دقیق {{size}} است.
+home.engine.get|Download the accurate English model|دانلود مدل دقیق انگلیسی
+home.engine.downloading|{{percent}}% of {{size}}|{{percent}}٪ از {{size}}
+home.engine.ready|Accurate model, on this Mac|مدل دقیق، روی همین مک
+home.engine.failed|Download stopped. Try again.|دانلود متوقف شد. دوباره امتحان کن.
+snippets.title|Snippets|عبارت‌های آماده
+snippets.description|Say a short phrase, get the full text.|یک عبارت کوتاه بگو، متن کاملش نوشته شود.
+snippets.trigger|When I say|وقتی می‌گویم
+snippets.text|Type this|این را بنویس
+snippets.add|Add snippet|افزودن عبارت
+snippets.remove|Remove “{{trigger}}”|حذف «{{trigger}}»
+snippets.empty|No snippets yet. Try “my email” for your address.|هنوز عبارتی نیست. مثلاً «ایمیل من» برای نشانی ایمیلت.
+snippets.lineBreak|New line|خط تازه
+snippets.paragraph|New paragraph|پاراگراف تازه
+snippets.duplicate|“{{trigger}}” is already here|«{{trigger}}» از قبل هست
+model.duo.name|Bubblegum Duo|بابلگام دوزبانه
+app.name|Bubblegum|بابلگام
+home.engine.name|Parakeet|Parakeet
