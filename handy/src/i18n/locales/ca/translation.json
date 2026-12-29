@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Dreceres blocades per l'entrada segura",
     "language": "Llengua",
     "autoLanguage": "Automàtica",
-    "otherLanguages": "Altres llengües"
+    "otherLanguages": "Altres llengües",
+    "recordNote": "Record a Note",
+    "stopNote": "Stop Recording the Note"
   },
   "sidebar": {
     "general": "General",
@@ -21,7 +23,8 @@
     "debug": "Depuració",
     "about": "Quant a",
     "dictionary": "Dictionary",
-    "home": "Home"
+    "home": "Home",
+    "notes": "Notes"
   },
   "onboarding": {
     "customModelDescription": "Sense suport oficial",
@@ -355,6 +358,10 @@
           "edit_selection": {
             "description": "Select text anywhere, hold this and say what to change: “make it shorter”, “translate to English”. With nothing selected, it writes what you ask for.",
             "name": "Voice Edit Shortcut"
+          },
+          "record_note": {
+            "description": "Starts a new note and listens to you and your computer. Press again to finish.",
+            "name": "Record a note"
           }
         },
         "errors": {
@@ -749,9 +756,9 @@
         "empty": "S'estan esperant registres… Les entrades apareixeran aquí a mesura que l'aplicació les emeti."
       },
       "updateChecks": {
-        "label": "Comproveu si hi ha actualitzacions",
-        "description": "Comprova automàticament si hi ha versions noves del Bubblegum",
-        "lockedDescription": "Desactivat per la configuració del sistema (HANDY_DISABLE_UPDATER)"
+        "label": "Update automatically",
+        "description": "Gets new versions in the background and puts them in place when you're not using Bubblegum.",
+        "lockedDescription": "This build doesn't update itself."
       },
       "whatsNewPreview": {
         "title": "Previsualització de les novetats",
@@ -973,7 +980,8 @@
     "fileTranscriptionFailedTitle": "La transcripció del fitxer ha fallat",
     "transcriptionFailedTitle": "La transcripció ha fallat",
     "editFailed": "Your text is unchanged. Check the service in Smart Edit, then try again.",
-    "editFailedTitle": "Couldn't Edit the Text"
+    "editFailedTitle": "Couldn't Edit the Text",
+    "noteRecordingFailedTitle": "Note Recording Failed"
   },
   "notices": {
     "errorOne": "{{n}} error",
@@ -1054,6 +1062,85 @@
       "name": "Bubblegum Duo"
     }
   },
+  "notes": {
+    "back": "Close the note",
+    "connect": {
+      "chat_gpt": "ChatGPT and Codex",
+      "chat_gptNote": "The apps on this computer, not the website.",
+      "claude": "Claude",
+      "claudeCode": "Claude Code",
+      "claudeCodeNote": "Copy a command and run it once in a terminal.",
+      "claudeNote": "The Claude app on this computer.",
+      "connect": "Connect",
+      "copy": "Copy",
+      "missing": "Not found on this computer.",
+      "note": "Connected apps can search and read your notes, and save summaries to them. What they read goes to that app.",
+      "off": "Disconnect",
+      "on": "Connected. Try asking “what did we decide yesterday?”",
+      "other": "Other apps",
+      "otherNote": "Copy the settings for any app that supports MCP.",
+      "restart": "Connected. Quit and reopen the app to finish.",
+      "title": "Use your notes in Claude and ChatGPT"
+    },
+    "consent": "Tell the others before you record them. In many places you need their permission.",
+    "copy": "Copy the whole note",
+    "delete": "Delete note",
+    "deleteNote": "Its transcript and summary go with it. This can't be undone.",
+    "deleteTitle": "Delete this note?",
+    "empty": "Notes you record or write show up here.",
+    "goOn": "Record more",
+    "hearing": {
+      "both": "Hearing you and your computer",
+      "bothNote": "You can close the window. It keeps going.",
+      "computer": "Hearing only your computer",
+      "computerNote": "The microphone isn't available.",
+      "finishing": "Writing down the last words...",
+      "finishingNote": "This takes a moment.",
+      "starting": "Starting...",
+      "startingNote": "Opening the microphone.",
+      "you": "Hearing only you",
+      "youNote": "Your computer's sound isn't available, so others are heard only through the speakers."
+    },
+    "hero": "Every word of the meeting, on your computer",
+    "heroNote": "Bubblegum hears you and the call, and writes both down as you talk. Only the text is kept, and it stays on this computer.",
+    "more": "Show more",
+    "new": "New note",
+    "noMatch": "No note has all of these words.",
+    "record": "Record a note",
+    "recordingNow": "Recording",
+    "search": "Search notes",
+    "shortcut": "Or press <keys></keys> from anywhere.",
+    "speaker": {
+      "me": "Me",
+      "others": "Others"
+    },
+    "stop": "Stop",
+    "summary": {
+      "again": "Write it again",
+      "edit": "Edit",
+      "later": "You can write the summary once the recording ends.",
+      "noModel": "Set up an AI provider in Smart Edit first, or connect Claude or ChatGPT and ask there.",
+      "none": "Get the key points, decisions and next steps. This uses the AI provider you picked in Smart Edit, or ask Claude or ChatGPT to do it.",
+      "nothing": "There is nothing to summarize yet.",
+      "save": "Done",
+      "write": "Write a summary",
+      "writing": "Writing the summary..."
+    },
+    "tabs": {
+      "body": "My notes",
+      "summary": "Summary",
+      "transcript": "Transcript"
+    },
+    "title": "Title",
+    "transcript": {
+      "none": "Nothing was recorded in this note.",
+      "waiting": "Listening. Words appear after each pause."
+    },
+    "type": "Write anything...",
+    "typeAlong": "Write what matters to you. The transcript takes care of the rest.",
+    "untitled": "Untitled note",
+    "write": "Write one"
+  },
   "snippets": {
     "add": "Add snippet",
     "description": "Say a short phrase, get the full text.",
@@ -1065,5 +1152,25 @@
     "text": "Type this",
     "title": "Snippets",
     "trigger": "When I say"
+  },
+  "updates": {
+    "check": "Check for updates",
+    "chip": {
+      "manual": "{{version}} is out",
+      "ready": "Restart for {{version}}"
+    },
+    "download": "Download",
+    "restart": "Restart to update",
+    "status": {
+      "checking": "Looking for a new version...",
+      "downloading": "Downloading {{version}}: {{percent}}%",
+      "failed": "Couldn't update: {{error}}",
+      "idle": "Checks every few hours while automatic updates are on.",
+      "manual": "{{version}} is out. Move Bubblegum to Applications to get updates automatically.",
+      "ready": "{{version}} is ready. Restart to use it.",
+      "up_to_date": "You have the latest version."
+    },
+    "title": "Updates",
+    "version": "Bubblegum {{version}}"
   }
 }

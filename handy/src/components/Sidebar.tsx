@@ -7,6 +7,7 @@ import {
   History,
   Info,
   Layers,
+  NotebookPen,
   Settings2,
   SlidersHorizontal,
   Sparkles,
@@ -24,6 +25,8 @@ import {
   ModelsSettings,
 } from "./settings";
 
+import { Notes } from "./notes/Notes";
+
 export type SidebarSection = keyof typeof SECTIONS_CONFIG;
 
 interface SectionConfig {
@@ -36,6 +39,7 @@ interface SectionConfig {
 
 export const SECTIONS_CONFIG = {
   home: { labelKey: "sidebar.home", icon: AudioLines, component: null },
+  notes: { labelKey: "sidebar.notes", icon: NotebookPen, component: Notes },
   history: {
     labelKey: "sidebar.history",
     icon: History,

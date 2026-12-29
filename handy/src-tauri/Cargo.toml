@@ -1,6 +1,6 @@
 [package]
 name = "handy"
-version = "1.0.0"
+version = "1.1.0"
 description = "Bubblegum"
 authors = ["cjpais"]
 edition = "2021"
@@ -55,7 +55,7 @@ anyhow = "1.0.95"
 hound = "3.5.1"
 log = "0.4.25"
 env_filter = "0.1.0"
-tokio = { version = "1.43.0", features = ["process"] }
+tokio = { version = "1.43.0", features = ["process", "time"] }
 earshot = "1.2.2"
 enigo = "0.6.1"
 # Feedback sounds. No `recording`: microphone capture is handy-recorder's.
@@ -74,6 +74,9 @@ reqwest = { version = "0.12", features = ["json", "stream", "gzip", "brotli", "d
 futures-util = "0.3"
 rustfft = "6.4.0"
 strsim = "0.11.0"
+dirs = "6"
+tempfile = "3"
+toml_edit = "0.23"
 natural = "0.5.0"
 regex = "1"
 # Text-based language ID (filler-word removal fallback); isolang bridges the
@@ -216,7 +219,6 @@ tao = { git = "https://github.com/cjpais/tao", rev = "c3bee28c1d446d95f08c95c3b6
 tao-macros = { git = "https://github.com/cjpais/tao", rev = "c3bee28c1d446d95f08c95c3b6f8d4bde052b876" }
 
 [dev-dependencies]
-tempfile = "3"
 # Test-only tokio features for the local socket servers exercising the
 # resumable HTTP downloader; normal builds keep the leaner feature set.
 tokio = { version = "1.43.0", features = ["macros", "net", "io-util", "sync", "time", "rt-multi-thread"] }

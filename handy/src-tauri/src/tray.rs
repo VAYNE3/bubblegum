@@ -57,6 +57,7 @@ impl TrayIconState {
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct MenuInputs {
     busy: bool,
+    note_recording: bool,
     /// A background transcription holds the model, so it can't be switched
     /// or unloaded.
     models_locked: bool,
@@ -385,6 +386,7 @@ fn compute_desired(app: &AppHandle, icon_state: TrayIconState) -> TrayDesired {
         icon_path: get_icon_path(theme, icon_state, badge),
         menu: MenuInputs {
             busy: icon_state.is_busy(),
+            note_recording: crate::notes::is_recording(app),
             models_locked,
             secure_input,
             notice: notice.map(|notice| notice.code),
@@ -689,6 +691,17 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
         true,
         None::<&str>,
     )?;
+    let note_i = MenuItem::with_id(
+        app,
+        "record_note",
+        if inputs.note_recording {
+            &strings.stop_note
+        } else {
+            &strings.record_note
+        },
+        true,
+        None::<&str>,
+    )?;
     let quit_i = MenuItem::with_id(app, "quit", &strings.quit, true, quit_accelerator)?;
     let separator = || PredefinedMenuItem::separator(app);
 
@@ -701,6 +714,7 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
                 &separator()?,
                 &cancel_i,
                 &separator()?,
+                &note_i,
                 &copy_last_transcript_i,
                 &separator()?,
                 &settings_i,
@@ -740,6 +754,7 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
             &[
                 &version_i,
                 &separator()?,
+                &note_i,
                 &copy_last_transcript_i,
                 &separator()?,
                 &model_submenu,
@@ -751,9 +766,9 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
                 &quit_i,
             ],
         )?;
-        // Right below the model submenu: version, separator, copy, separator, model.
+        // Right below the model submenu: version, separator, note, copy, separator, model.
         if let Some(language) = &inputs.language {
-            menu.insert(&language_submenu(app, &strings, language)?, 5)?;
+            menu.insert(&language_submenu(app, &strings, language)?, 6)?;
         }
         menu
     };
@@ -1050,6 +1065,7 @@ mod tests {
     fn inputs(busy: bool) -> MenuInputs {
         MenuInputs {
             busy,
+            note_recording: false,
             models_locked: false,
             secure_input: false,
             notice: None,

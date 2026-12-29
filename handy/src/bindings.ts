@@ -571,9 +571,20 @@ async runKeyboardDiagnostic(durationSecs: number | null) : Promise<Result<Keyboa
     else return { status: "error", error: e  as any };
 }
 },
-async triggerUpdateCheck() : Promise<Result<null, string>> {
+async getUpdateStatus() : Promise<UpdateStatus> {
+    return await TAURI_INVOKE("get_update_status");
+},
+async checkForUpdates() : Promise<Result<null, string>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("trigger_update_check") };
+    return { status: "ok", data: await TAURI_INVOKE("check_for_updates") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async installUpdate() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("install_update") };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -1080,6 +1091,106 @@ async isLaptop() : Promise<Result<boolean, string>> {
     else return { status: "error", error: e  as any };
 }
 },
+async listNotes(query: string, limit: number) : Promise<Result<NoteCard[], string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("list_notes", { query, limit }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async openNote(id: number) : Promise<Result<OpenNote, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("open_note", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async createNote() : Promise<Result<Note, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("create_note") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async updateNote(id: number, patch: NotePatch) : Promise<Result<Note, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("update_note", { id, patch }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async deleteNote(id: number) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("delete_note", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Deletes the note if nothing was ever put in it. Returns whether it was.
+ */
+async discardBlankNote(id: number) : Promise<Result<boolean, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("discard_blank_note", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async noteMarkdown(id: number) : Promise<Result<string, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("note_markdown", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async startNoteRecording(id: number) : Promise<Result<NoteRecording, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("start_note_recording", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async stopNoteRecording() : Promise<void> {
+    await TAURI_INVOKE("stop_note_recording");
+},
+async getNoteRecording() : Promise<NoteRecording | null> {
+    return await TAURI_INVOKE("get_note_recording");
+},
+/**
+ * Writes the note's summary, and its title if it has none.
+ */
+async summarizeNote(id: number) : Promise<Result<Note, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("summarize_note", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async getNoteConnections() : Promise<Result<NoteConnections, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("get_note_connections") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async setNoteConnection(client: NoteClient, connected: boolean) : Promise<Result<NoteConnections, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_note_connection", { client, connected }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async getActiveNotices() : Promise<Notice[]> {
     return await TAURI_INVOKE("get_active_notices");
 },
@@ -1103,20 +1214,24 @@ async dismissOverlayNotice() : Promise<void> {
 
 export const events = __makeEvents__<{
 historyUpdatePayload: HistoryUpdatePayload,
+noteEvent: NoteEvent,
 noticesChanged: NoticesChanged,
 recordingStateEvent: RecordingStateEvent,
 streamPhaseEvent: StreamPhaseEvent,
 streamTextEvent: StreamTextEvent,
 transcriptionCompleteEvent: TranscriptionCompleteEvent,
-transcriptionJob: TranscriptionJob
+transcriptionJob: TranscriptionJob,
+updateStatus: UpdateStatus
 }>({
 historyUpdatePayload: "history-update-payload",
+noteEvent: "note-event",
 noticesChanged: "notices-changed",
 recordingStateEvent: "recording-state-event",
 streamPhaseEvent: "stream-phase-event",
 streamTextEvent: "stream-text-event",
 transcriptionCompleteEvent: "transcription-complete-event",
-transcriptionJob: "transcription-job"
+transcriptionJob: "transcription-job",
+updateStatus: "update-status"
 })
 
 /** user-defined constants **/
@@ -1373,6 +1488,81 @@ sha256: string | null } } |
  */
 "Local"
 export type ModelUnloadTimeout = "never" | "immediately" | "min_2" | "min_5" | "min_10" | "min_15" | "hour_1" | "sec_15"
+/**
+ * Times are Unix milliseconds.
+ */
+export type Note = { id: number; 
+/**
+ * Empty until the user or a summary names it.
+ */
+title: string; 
+/**
+ * What the user typed.
+ */
+body: string; 
+/**
+ * Markdown.
+ */
+summary: string; created_at: number; updated_at: number; 
+/**
+ * Recorded time; 0 for a note that was only typed.
+ */
+duration_ms: number }
+/**
+ * A note in a list.
+ */
+export type NoteCard = { id: number; title: string; 
+/**
+ * The start of the note, or where a search matched.
+ */
+preview: string; created_at: number; duration_ms: number; has_summary: boolean }
+export type NoteClient = "claude" | 
+/**
+ * ChatGPT's app and Codex, which read the same file.
+ */
+"chat_gpt"
+export type NoteConnection = { client: NoteClient; 
+/**
+ * Whether the app looks to be on this computer.
+ */
+installed: boolean; connected: boolean }
+export type NoteConnections = { clients: NoteConnection[]; 
+/**
+ * Adds the notes to Claude Code, in a terminal.
+ */
+claude_code_command: string; 
+/**
+ * The settings other MCP apps take.
+ */
+json: string }
+/**
+ * What changed in the notes, for the window.
+ */
+export type NoteEvent = 
+/**
+ * `None` when nothing is recording any more.
+ */
+{ kind: "recording"; state: NoteRecording | null } | { kind: "segment_added"; segment: Segment } | { kind: "segment_removed"; note_id: number; id: number } | { kind: "changed"; id: number }
+/**
+ * What to change; `None` leaves a field alone.
+ */
+export type NotePatch = { title: string | null; body: string | null; summary: string | null }
+/**
+ * The note being recorded.
+ */
+export type NoteRecording = { note_id: number; 
+/**
+ * When the note's clock read zero, in Unix milliseconds.
+ */
+zero_at: number; 
+/**
+ * Stopped, with the last words still being written down.
+ */
+finishing: boolean; microphone: boolean; 
+/**
+ * Whether what the computer plays is being heard too.
+ */
+system_audio: boolean }
 export type Notice = { code: NoticeCode; level: NoticeLevel; source: NoticeSource; 
 /**
  * What only Rust knows, such as a model name or a raw error.
@@ -1381,7 +1571,7 @@ detail: string | null }
 /**
  * The frontend maps each code to its text in `src/lib/notices.ts`.
  */
-export type NoticeCode = "TranscriptionFailed" | "PasteFailed" | "PasteBlockedElevated" | "NoMicrophone" | "MicrophoneSilent" | "MicPermissionDenied" | "RecordingFailed" | "ModelLoadFailed" | "NoModelSelected" | "PostProcessFailed" | "EditFailed" | "FileTranscriptionFailed" | "FilePostProcessFailed"
+export type NoticeCode = "TranscriptionFailed" | "PasteFailed" | "PasteBlockedElevated" | "NoMicrophone" | "MicrophoneSilent" | "MicPermissionDenied" | "RecordingFailed" | "ModelLoadFailed" | "NoModelSelected" | "PostProcessFailed" | "EditFailed" | "FileTranscriptionFailed" | "FilePostProcessFailed" | "NoteRecordingFailed"
 export type NoticeLevel = 
 /**
  * Nothing came out, or Handy can't do its job.
@@ -1396,7 +1586,7 @@ export type NoticeLevel =
  * overlay: a file job finishes while the user is doing something else, and
  * `Model` is a switch the user made in Settings or the tray.
  */
-export type NoticeSource = "dictation" | "file" | "model"
+export type NoticeSource = "dictation" | "file" | "model" | "note"
 export type NoticesChanged = { 
 /**
  * Every active notice, newest first.
@@ -1406,6 +1596,10 @@ notices: Notice[];
  * `None` when a notice was cleared.
  */
 raised: Notice | null }
+/**
+ * A note with all of its transcript.
+ */
+export type OpenNote = { note: Note; segments: Segment[] }
 export type OverlayPosition = "top" | "bottom"
 /**
  * Which recording overlay to display. `Minimal` and `Live` share one base
@@ -1492,6 +1686,10 @@ uncovered_bindings: string[];
  */
 recorder_blocked: boolean }
 /**
+ * A stretch of speech, placed in the note's recorded time.
+ */
+export type Segment = { id: number; note_id: number; speaker: Speaker; start_ms: number; end_ms: number; text: string }
+/**
  * How the transcribe shortcut's key events drive a recording.
  */
 export type ShortcutActivation = 
@@ -1515,6 +1713,10 @@ export type ShortcutBinding = { id: string; name: string; description: string; d
  */
 export type Snippet = { trigger: string; text: string }
 export type SoundTheme = "marimba" | "pop" | "custom"
+/**
+ * Who was talking: this computer's microphone, or its speakers.
+ */
+export type Speaker = "me" | "others"
 /**
  * Phase of the streaming overlay card, emitted to drive its UI state.
  */
@@ -1595,6 +1797,15 @@ export type TranscriptionOutcome =
  */
 "failed"
 export type TypingTool = "auto" | "wtype" | "kwtype" | "dotool" | "ydotool" | "xdotool"
+export type UpdateStatus = { state: "idle" } | { state: "checking" } | { state: "up_to_date" } | { state: "downloading"; version: string; percent: number } | 
+/**
+ * Downloaded; a restart puts it in place.
+ */
+{ state: "ready"; version: string } | 
+/**
+ * There is one, but it has to be downloaded by hand.
+ */
+{ state: "manual"; version: string; url: string } | { state: "failed"; error: string }
 /**
  * One day of dictation, by the computer's calendar.
  */

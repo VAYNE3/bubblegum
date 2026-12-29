@@ -41,7 +41,7 @@ const ZWNJ: char = '\u{200C}';
 
 /// The letters of a word as snippets compare them: case, Arabic and Persian
 /// forms of a letter, vowel marks and half-spaces don't matter.
-fn plain(word: &str) -> String {
+pub(crate) fn plain(word: &str) -> String {
     word.chars()
         .filter(|c| !matches!(c, '\u{200B}'..='\u{200F}' | '\u{064B}'..='\u{0652}' | '\u{0640}'))
         .flat_map(char::to_lowercase)

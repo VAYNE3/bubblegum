@@ -49,3 +49,91 @@ model.duo.name|Bubblegum Duo|بابلگام دوزبانه
 app.name|Bubblegum|بابلگام
 home.engine.name|Parakeet|Parakeet
 onboarding.permissions.addToList|In System Settings, press +, pick Bubblegum and allow it for all apps. Already on the list? Remove it with − first, then add it again.|در تنظیمات سیستم + را بزن، Bubblegum را انتخاب کن و برای همه‌ی برنامه‌ها اجازه بده. اگر از قبل در فهرست است، اول با − حذفش کن و دوباره اضافه کن.
+tray.recordNote|Record a Note|ضبط نوت
+tray.stopNote|Stop Recording the Note|پایان ضبط نوت
+errors.noteRecordingFailedTitle|Note Recording Failed|ضبط نوت انجام نشد
+settings.general.shortcut.bindings.record_note.name|Record a note|ضبط نوت
+settings.general.shortcut.bindings.record_note.description|Starts a new note and listens to you and your computer. Press again to finish.|یک نوت تازه می‌سازد و به تو و صدای سیستم گوش می‌دهد. برای پایان دوباره بزن.
+sidebar.notes|Notes|نوت‌ها
+settings.debug.updateChecks.label|Update automatically|به‌روزرسانی خودکار
+settings.debug.updateChecks.description|Gets new versions in the background and puts them in place when you're not using Bubblegum.|نسخه‌های تازه را در پس‌زمینه می‌گیرد و وقتی با بابلگام کار نداری جایگزین می‌کند.
+settings.debug.updateChecks.lockedDescription|This build doesn't update itself.|این نسخه خودش به‌روز نمی‌شود.
+updates.title|Updates|به‌روزرسانی
+updates.version|Bubblegum {{version}}|بابلگام {{version}}
+updates.check|Check for updates|بررسی نسخه‌ی تازه
+updates.restart|Restart to update|راه‌اندازی دوباره
+updates.download|Download|دانلود
+updates.status.idle|Checks every few hours while automatic updates are on.|وقتی خودکار روشن باشد هر چند ساعت بررسی می‌کند.
+updates.status.checking|Looking for a new version...|در حال بررسی نسخه‌ی تازه...
+updates.status.up_to_date|You have the latest version.|آخرین نسخه را داری.
+updates.status.downloading|Downloading {{version}}: {{percent}}%|دانلود {{version}}: {{percent}}٪
+updates.status.ready|{{version}} is ready. Restart to use it.|{{version}} آماده است. برای استفاده دوباره راه‌اندازی کن.
+updates.status.manual|{{version}} is out. Move Bubblegum to Applications to get updates automatically.|{{version}} منتشر شده. برای به‌روزرسانی خودکار بابلگام را به Applications ببر.
+updates.status.failed|Couldn't update: {{error}}|به‌روزرسانی انجام نشد: {{error}}
+updates.chip.ready|Restart for {{version}}|راه‌اندازی برای {{version}}
+updates.chip.manual|{{version}} is out|{{version}} منتشر شده
+notes.hero|Every word of the meeting, on your computer|همه‌ی حرف‌های جلسه، روی کامپیوتر خودت
+notes.heroNote|Bubblegum hears you and the call, and writes both down as you talk. Only the text is kept, and it stays on this computer.|بابلگام حرف تو و تماس را می‌شنود و هم‌زمان می‌نویسد. فقط متن نگه داشته می‌شود و روی همین کامپیوتر می‌ماند.
+notes.shortcut|Or press <keys></keys> from anywhere.|یا از هر جا <keys></keys> را بزن.
+notes.consent|Tell the others before you record them. In many places you need their permission.|قبل از ضبط به بقیه بگو. خیلی جاها اجازه‌ی آن‌ها لازم است.
+notes.record|Record a note|ضبط نوت
+notes.write|Write one|نوشتن
+notes.stop|Stop|پایان
+notes.new|New note|نوت تازه
+notes.search|Search notes|جستجوی نوت‌ها
+notes.empty|Notes you record or write show up here.|نوت‌هایی که ضبط کنی یا بنویسی اینجا می‌آیند.
+notes.noMatch|No note has all of these words.|هیچ نوتی همه‌ی این کلمه‌ها را ندارد.
+notes.untitled|Untitled note|نوت بی‌نام
+notes.title|Title|عنوان
+notes.more|Show more|بیشتر
+notes.back|Close the note|بستن نوت
+notes.goOn|Record more|ادامه‌ی ضبط
+notes.copy|Copy the whole note|کپی کل نوت
+notes.delete|Delete note|حذف نوت
+notes.deleteTitle|Delete this note?|این نوت حذف شود؟
+notes.deleteNote|Its transcript and summary go with it. This can't be undone.|متن و خلاصه‌اش هم حذف می‌شود و برگشت ندارد.
+notes.type|Write anything...|هر چیزی بنویس...
+notes.typeAlong|Write what matters to you. The transcript takes care of the rest.|چیزی را که برایت مهم است بنویس. بقیه در متن گفتگو هست.
+notes.recordingNow|Recording|در حال ضبط
+notes.tabs.body|My notes|نوشته‌های من
+notes.tabs.summary|Summary|خلاصه
+notes.tabs.transcript|Transcript|متن گفتگو
+notes.speaker.me|Me|من
+notes.speaker.others|Others|بقیه
+notes.hearing.starting|Starting...|در حال شروع...
+notes.hearing.startingNote|Opening the microphone.|باز کردن میکروفون.
+notes.hearing.both|Hearing you and your computer|تو و کامپیوترت شنیده می‌شوید
+notes.hearing.bothNote|You can close the window. It keeps going.|می‌توانی پنجره را ببندی. ادامه می‌دهد.
+notes.hearing.you|Hearing only you|فقط تو شنیده می‌شوی
+notes.hearing.youNote|Your computer's sound isn't available, so others are heard only through the speakers.|صدای کامپیوتر در دسترس نیست و بقیه فقط از بلندگو شنیده می‌شوند.
+notes.hearing.computer|Hearing only your computer|فقط کامپیوترت شنیده می‌شود
+notes.hearing.computerNote|The microphone isn't available.|میکروفون در دسترس نیست.
+notes.hearing.finishing|Writing down the last words...|نوشتن آخرین حرف‌ها...
+notes.hearing.finishingNote|This takes a moment.|چند لحظه طول می‌کشد.
+notes.transcript.waiting|Listening. Words appear after each pause.|در حال گوش دادن. بعد از هر مکث کلمه‌ها می‌آیند.
+notes.transcript.none|Nothing was recorded in this note.|در این نوت چیزی ضبط نشده.
+notes.summary.write|Write a summary|نوشتن خلاصه
+notes.summary.again|Write it again|نوشتن دوباره
+notes.summary.edit|Edit|ویرایش
+notes.summary.save|Done|تمام
+notes.summary.writing|Writing the summary...|در حال نوشتن خلاصه...
+notes.summary.none|Get the key points, decisions and next steps. This uses the AI provider you picked in Smart Edit, or ask Claude or ChatGPT to do it.|نکته‌ها، تصمیم‌ها و قدم‌های بعدی را بگیر. از سرویسی که در Smart Edit انتخاب کرده‌ای استفاده می‌کند، یا از Claude و ChatGPT بخواه.
+notes.summary.nothing|There is nothing to summarize yet.|هنوز چیزی برای خلاصه کردن نیست.
+notes.summary.later|You can write the summary once the recording ends.|بعد از پایان ضبط می‌توانی خلاصه بنویسی.
+notes.summary.noModel|Set up an AI provider in Smart Edit first, or connect Claude or ChatGPT and ask there.|اول در Smart Edit یک سرویس تنظیم کن، یا Claude یا ChatGPT را وصل کن و آنجا بخواه.
+notes.connect.title|Use your notes in Claude and ChatGPT|نوت‌ها در Claude و ChatGPT
+notes.connect.note|Connected apps can search and read your notes, and save summaries to them. What they read goes to that app.|برنامه‌ی وصل‌شده نوت‌ها را می‌خواند و خلاصه در آن‌ها ذخیره می‌کند. چیزی که می‌خواند به آن برنامه می‌رود.
+notes.connect.claude|Claude|Claude
+notes.connect.claudeNote|The Claude app on this computer.|برنامه‌ی Claude روی این کامپیوتر.
+notes.connect.chat_gpt|ChatGPT and Codex|ChatGPT و Codex
+notes.connect.chat_gptNote|The apps on this computer, not the website.|برنامه‌های روی این کامپیوتر، نه سایت.
+notes.connect.missing|Not found on this computer.|روی این کامپیوتر پیدا نشد.
+notes.connect.on|Connected. Try asking “what did we decide yesterday?”|وصل است. بپرس «دیروز چه تصمیمی گرفتیم؟»
+notes.connect.restart|Connected. Quit and reopen the app to finish.|وصل شد. برنامه را ببند و دوباره باز کن.
+notes.connect.connect|Connect|وصل کردن
+notes.connect.off|Disconnect|قطع
+notes.connect.claudeCode|Claude Code|Claude Code
+notes.connect.claudeCodeNote|Copy a command and run it once in a terminal.|یک دستور کپی کن و یک بار در ترمینال بزن.
+notes.connect.other|Other apps|برنامه‌های دیگر
+notes.connect.otherNote|Copy the settings for any app that supports MCP.|تنظیمات را برای هر برنامه‌ی سازگار با MCP کپی کن.
+notes.connect.copy|Copy|کپی

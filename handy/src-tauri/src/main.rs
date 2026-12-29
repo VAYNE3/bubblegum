@@ -5,6 +5,11 @@ use clap::Parser;
 use handy_app_lib::CliArgs;
 
 fn main() {
+    // Another app started this one to read the notes; no window, no app.
+    if handy_app_lib::notes::mcp::is_invocation() {
+        std::process::exit(handy_app_lib::notes::mcp::run());
+    }
+
     // Let users pick GTK's display backend even inside the AppImage, whose
     // launch hook forces GDK_BACKEND=x11 over the user's own value (#1729,
     // #2034; hook workaround for tauri-apps/tauri#8541). Runs first so GTK

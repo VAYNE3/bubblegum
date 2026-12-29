@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Shortcuts blocked by Secure Input",
     "language": "Language",
     "autoLanguage": "Auto",
-    "otherLanguages": "Other Languages"
+    "otherLanguages": "Other Languages",
+    "recordNote": "Record a Note",
+    "stopNote": "Stop Recording the Note"
   },
   "sidebar": {
     "general": "General",
@@ -21,7 +23,8 @@
     "debug": "Debug",
     "about": "About",
     "home": "Home",
-    "dictionary": "Dictionary"
+    "dictionary": "Dictionary",
+    "notes": "Notes"
   },
   "onboarding": {
     "customModelDescription": "Not officially supported",
@@ -355,6 +358,10 @@
           "edit_selection": {
             "name": "Voice Edit Shortcut",
             "description": "Select text anywhere, hold this and say what to change: “make it shorter”, “translate to English”. With nothing selected, it writes what you ask for."
+          },
+          "record_note": {
+            "name": "Record a note",
+            "description": "Starts a new note and listens to you and your computer. Press again to finish."
           }
         },
         "errors": {
@@ -749,9 +756,9 @@
         "empty": "Waiting for logs… Entries appear here as the app emits them."
       },
       "updateChecks": {
-        "label": "Check for Updates",
-        "description": "Automatically check for new versions of Bubblegum",
-        "lockedDescription": "Disabled by system configuration (HANDY_DISABLE_UPDATER)"
+        "label": "Update automatically",
+        "description": "Gets new versions in the background and puts them in place when you're not using Bubblegum.",
+        "lockedDescription": "This build doesn't update itself."
       },
       "whatsNewPreview": {
         "title": "Preview What's New",
@@ -973,7 +980,8 @@
     "fileTranscriptionFailedTitle": "File Transcription Failed",
     "transcriptionFailedTitle": "Transcription Failed",
     "editFailedTitle": "Couldn't Edit the Text",
-    "editFailed": "Your text is unchanged. Check the service in Smart Edit, then try again."
+    "editFailed": "Your text is unchanged. Check the service in Smart Edit, then try again.",
+    "noteRecordingFailedTitle": "Note Recording Failed"
   },
   "notices": {
     "errorOne": "{{n}} error",
@@ -1065,5 +1073,104 @@
   },
   "app": {
     "name": "Bubblegum"
+  },
+  "updates": {
+    "title": "Updates",
+    "version": "Bubblegum {{version}}",
+    "check": "Check for updates",
+    "restart": "Restart to update",
+    "download": "Download",
+    "status": {
+      "idle": "Checks every few hours while automatic updates are on.",
+      "checking": "Looking for a new version...",
+      "up_to_date": "You have the latest version.",
+      "downloading": "Downloading {{version}}: {{percent}}%",
+      "ready": "{{version}} is ready. Restart to use it.",
+      "manual": "{{version}} is out. Move Bubblegum to Applications to get updates automatically.",
+      "failed": "Couldn't update: {{error}}"
+    },
+    "chip": {
+      "ready": "Restart for {{version}}",
+      "manual": "{{version}} is out"
+    }
+  },
+  "notes": {
+    "hero": "Every word of the meeting, on your computer",
+    "heroNote": "Bubblegum hears you and the call, and writes both down as you talk. Only the text is kept, and it stays on this computer.",
+    "shortcut": "Or press <keys></keys> from anywhere.",
+    "consent": "Tell the others before you record them. In many places you need their permission.",
+    "record": "Record a note",
+    "write": "Write one",
+    "stop": "Stop",
+    "new": "New note",
+    "search": "Search notes",
+    "empty": "Notes you record or write show up here.",
+    "noMatch": "No note has all of these words.",
+    "untitled": "Untitled note",
+    "title": "Title",
+    "more": "Show more",
+    "back": "Close the note",
+    "goOn": "Record more",
+    "copy": "Copy the whole note",
+    "delete": "Delete note",
+    "deleteTitle": "Delete this note?",
+    "deleteNote": "Its transcript and summary go with it. This can't be undone.",
+    "type": "Write anything...",
+    "typeAlong": "Write what matters to you. The transcript takes care of the rest.",
+    "recordingNow": "Recording",
+    "tabs": {
+      "body": "My notes",
+      "summary": "Summary",
+      "transcript": "Transcript"
+    },
+    "speaker": {
+      "me": "Me",
+      "others": "Others"
+    },
+    "hearing": {
+      "starting": "Starting...",
+      "startingNote": "Opening the microphone.",
+      "both": "Hearing you and your computer",
+      "bothNote": "You can close the window. It keeps going.",
+      "you": "Hearing only you",
+      "youNote": "Your computer's sound isn't available, so others are heard only through the speakers.",
+      "computer": "Hearing only your computer",
+      "computerNote": "The microphone isn't available.",
+      "finishing": "Writing down the last words...",
+      "finishingNote": "This takes a moment."
+    },
+    "transcript": {
+      "waiting": "Listening. Words appear after each pause.",
+      "none": "Nothing was recorded in this note."
+    },
+    "summary": {
+      "write": "Write a summary",
+      "again": "Write it again",
+      "edit": "Edit",
+      "save": "Done",
+      "writing": "Writing the summary...",
+      "none": "Get the key points, decisions and next steps. This uses the AI provider you picked in Smart Edit, or ask Claude or ChatGPT to do it.",
+      "nothing": "There is nothing to summarize yet.",
+      "later": "You can write the summary once the recording ends.",
+      "noModel": "Set up an AI provider in Smart Edit first, or connect Claude or ChatGPT and ask there."
+    },
+    "connect": {
+      "title": "Use your notes in Claude and ChatGPT",
+      "note": "Connected apps can search and read your notes, and save summaries to them. What they read goes to that app.",
+      "claude": "Claude",
+      "claudeNote": "The Claude app on this computer.",
+      "chat_gpt": "ChatGPT and Codex",
+      "chat_gptNote": "The apps on this computer, not the website.",
+      "missing": "Not found on this computer.",
+      "on": "Connected. Try asking “what did we decide yesterday?”",
+      "restart": "Connected. Quit and reopen the app to finish.",
+      "connect": "Connect",
+      "off": "Disconnect",
+      "claudeCode": "Claude Code",
+      "claudeCodeNote": "Copy a command and run it once in a terminal.",
+      "other": "Other apps",
+      "otherNote": "Copy the settings for any app that supports MCP.",
+      "copy": "Copy"
+    }
   }
 }

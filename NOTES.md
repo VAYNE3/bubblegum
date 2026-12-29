@@ -11,6 +11,9 @@ The interface is English only. Persian is only something the app hears and types
 | `handy/src-tauri/src/engine_supervisor/duo.rs` | The two engines side by side |
 | `handy/src-tauri/crates/tinyasr/` | Persian engine used by the app. `tinyasr/` is an identical copy used by `bench/`: change both |
 | `handy/src-tauri/resources/bubblegum/` | Bundled models (`fa.tzf`, `en-fa.tzf`) |
+| `handy/src-tauri/src/notes/` | Notes: recording, storage, summaries, and the MCP server (`Bubblegum --mcp`) that Claude and ChatGPT use |
+| `handy/src-tauri/src/updates.rs` | Automatic updates |
+| `release.sh` | Signs and packs a release |
 | `i18n/build.py`, `i18n/new.txt` | Generate the app's strings. Edit these, not the locale files, then run `python3 i18n/build.py` here |
 | `preview/` | The interface in a browser with a fake backend. `node shots.mjs` there remakes the README pictures in `docs/screens/` |
 | `bench/`, `data/*.py`, `train/` | Accuracy, CPU and training scripts |
@@ -33,14 +36,25 @@ cd src-tauri && cargo test --offline
 Windows is built on GitHub: `gh workflow run windows.yml`, then download the `windows` artifact. The run installs the app
 and has it transcribe an English sentence.
 
+## Release
+
+1. Raise the version in `handy/src-tauri/tauri.conf.json`, `Cargo.toml` and `Cargo.lock`, and write `handy/src/content/release-notes/<version>.md`.
+2. Build the universal Mac app, then `./release.sh mac`.
+3. Run the Windows workflow and put its setup in `.out/` as `Bubblegum-<version>-windows-x64-setup.exe`, then `./release.sh publish`.
+4. Upload to a GitHub release tagged `v<version>`: the Mac `.zip`, the `.app.tar.gz`, the Windows setup and `latest.json`. Installed apps read `latest.json` from the newest release, so publish only when all four are there.
+
+**The keys are in `~/.bubblegum-signing`, only on the Mac, and never in git.** Without `update.key` installed apps refuse every
+later update, and without the certificate Macs ask for all permissions again. Keep a backup.
+
 ## Accessibility on macOS 27.3 and later
 
 - The permission is now System Settings > Privacy & Security > System & App Protection Override: a list with + and −,
   for all apps or chosen ones. The old request shows no window and adds nothing to the list.
 - `handy/src-tauri/src/commands/accessibility.rs` asks about all apps and always opens that page.
   Do not go back to `tauri-plugin-macos-permissions` for this check: it says yes when a single app is allowed.
-- The app is signed ad hoc, so every build is a new app to macOS: remove the old Bubblegum from the list and add it again.
-  A Developer ID certificate would end that.
+- Releases are signed with our own certificate, so macOS sees the same app after an update and keeps its permissions.
+  1.0.0 and plain local builds are signed ad hoc: each is a new app to macOS, to be removed from the list and added again.
+- Only a Developer ID certificate would end the "Open Anyway" step of a first install.
 
 ## Decisions
 

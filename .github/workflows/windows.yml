@@ -94,5 +94,14 @@ jobs:
             $text
           }
           Run "models" @("--list-models") | Out-Null
+
+          # The notes server, talked to the way Claude and ChatGPT do.
+          $say = '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}',
+            '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"create_note","arguments":{"title":"Hello from CI","text":"It works"}}}',
+            '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"list_notes","arguments":{}}}'
+          $said = ($say | & $app --mcp) -join "`n"
+          Write-Host $said
+          if ($said -notmatch "Hello from CI") { throw "The notes server didn't answer" }
+
           $heard = Run "transcribe" @("--transcribe-file", $wav, "--model", "bubblegum-duo", "--json")
           if ($heard -notmatch "weather" -or $heard -notmatch "park") { throw "Unexpected transcript: $heard" }

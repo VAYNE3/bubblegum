@@ -423,6 +423,14 @@ pub fn recording_notice_code(error: &anyhow::Error) -> NoticeCode {
 
 /* ──────────────────────────────────────────────────────────────── */
 
+/// The probability from which `backend` calls a frame speech.
+pub fn speech_threshold(backend: VadBackend) -> f32 {
+    match backend {
+        VadBackend::Silero => SILERO_VAD_THRESHOLD,
+        VadBackend::Earshot => EARSHOT_VAD_THRESHOLD,
+    }
+}
+
 /// A fresh detector for `backend`, without Handy's smoothing: what a
 /// recording's VAD wraps, and what scores audio for long-form chunking, so
 /// every path uses the selected backend.
@@ -779,6 +787,14 @@ impl AudioRecordingManager {
                 "value": "Default"
             }),
         );
+    }
+
+    /// The microphone picked in Settings, for a recording of its own beside
+    /// dictation's: `(device, channel)`, where `None` is the default.
+    pub fn picked_microphone(&self) -> (Option<String>, Option<u16>) {
+        let settings = get_settings(&self.app_handle);
+        let device = self.resolve_microphone_device(&settings).device;
+        (device, *self.selected_channel.lock().unwrap())
     }
 
     fn schedule_lazy_close(&self) {

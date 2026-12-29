@@ -49,8 +49,9 @@ try {
   const app = async (theme) => {
     const page = await open(`/?theme=${theme}&english`, theme, { width: 1180, height: 820 });
     const shots = {};
-    for (const name of ["Home", "History", "Dictionary", "Smart Edit"]) {
+    for (const name of ["Home", "Notes", "History", "Dictionary", "Smart Edit"]) {
       await page.locator(`.gum-rail button[aria-label="${name}"]`).click();
+      if (name === "Notes") await page.locator(".gum-notes-list li button").first().click();
       await page.mouse.move(0, 0);
       await page.waitForTimeout(700);
       shots[name] = uri(await page.screenshot());
@@ -105,6 +106,9 @@ try {
     frame("dictionary", 940, `
       <div class="at" style="left:110px;top:84px"><h2>Your words, your shortcuts</h2><p>Teach it names it should know. Say “my email” and get the whole address.</p></div>
       ${win(light.Dictionary, "left:210px;top:320px;width:1180px")}`),
+    frame("notes", 940, `
+      <div class="at" style="left:110px;top:84px"><h2>Notes that take themselves</h2><p>Every word of the meeting, written down on your own computer.</p></div>
+      ${win(light.Notes, "left:210px;top:320px;width:1180px")}`),
     frame("smart-edit", 940, `
       <div class="at" style="left:110px;top:84px"><h2>Edit by voice</h2><p>Select some text, hold the shortcut and say “make it shorter”.</p></div>
       ${win(dark["Smart Edit"], "left:210px;top:320px;width:1180px")}`, true),

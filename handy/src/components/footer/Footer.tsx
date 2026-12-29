@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { getVersion } from "@tauri-apps/api/app";
 
+import { UpdateChip } from "../updates/UpdateChip";
 import ModelSelector from "../model-selector";
 import NoticeChip from "./NoticeChip";
 import TranscriptionStatus from "./TranscriptionStatus";
@@ -37,6 +38,7 @@ const Footer: React.FC<FooterProps> = ({ onShowHistory }) => {
         <div className="flex items-center gap-3">
           {/* eslint-disable-next-line i18next/no-literal-string */}
           <span>v{version}</span>
+          <UpdateChip />
           <NoticeChip />
         </div>
       </div>

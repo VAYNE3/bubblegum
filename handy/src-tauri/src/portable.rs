@@ -80,6 +80,13 @@ pub fn data_dir() -> Option<&'static PathBuf> {
     PORTABLE_DATA_DIR.get().and_then(|v| v.as_ref())
 }
 
+/// [`app_data_dir`] before there is an app, or without one.
+pub fn data_dir_without_app() -> Option<PathBuf> {
+    data_dir()
+        .cloned()
+        .or_else(|| dirs::data_dir().map(|dir| dir.join("com.vayne.bubblegum")))
+}
+
 /// Portable-aware replacement for `app.path().app_data_dir()`.
 pub fn app_data_dir(app: &tauri::AppHandle) -> Result<PathBuf, tauri::Error> {
     if let Some(dir) = data_dir() {

@@ -24,6 +24,7 @@ import {
 } from "./components/onboarding/onboardingStore";
 import { DebugSettings, ModelsSettings } from "./components/settings";
 import { Home } from "./components/home/Home";
+import { useNoteStore } from "./stores/noteStore";
 import { FileDropOverlay } from "./components/FileDropOverlay";
 import { Sidebar, SidebarSection, SECTIONS_CONFIG } from "./components/Sidebar";
 import { useSettings } from "./hooks/useSettings";
@@ -99,6 +100,14 @@ function App() {
 
   useEffect(() => {
     checkOnboardingStatus();
+  }, []);
+
+  // A note started from the shortcut or the tray opens on its page.
+  useEffect(() => {
+    void useNoteStore.getState().initialize();
+    return useNoteStore.subscribe((now, before) => {
+      if (now.recording && !before.recording) setCurrentSection("notes");
+    });
   }, []);
 
   // Initialize RTL direction when language changes
@@ -321,9 +330,9 @@ function App() {
           onSectionChange={setCurrentSection}
         />
         <main ref={settingsScrollRef} className="gum-page">
-          {/* Models fills the window: its table scrolls, not the page. */}
+          {/* These fill the window: what's in them scrolls, not the page. */}
           <div
-            className={`flex flex-col items-center gap-4 pb-3 ${currentSection === "models" ? "h-full" : ""}`}
+            className={`flex flex-col items-center gap-4 pb-3 ${currentSection === "models" || currentSection === "notes" ? "h-full" : ""}`}
           >
             <SecureInputWarning />
             {renderSettingsContent(

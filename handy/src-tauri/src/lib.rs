@@ -18,6 +18,7 @@ mod languages;
 mod llm_client;
 mod managers;
 mod memory;
+pub mod notes;
 mod notices;
 mod overlay;
 mod paste_tx;
@@ -33,6 +34,7 @@ mod transcription_coordinator;
 mod transcription_hook;
 mod tray;
 mod tray_i18n;
+mod updates;
 mod utils;
 pub mod webkit_renderer;
 
@@ -58,7 +60,7 @@ use tauri::image::Image;
 pub use transcription_coordinator::TranscriptionCoordinator;
 
 use tauri::tray::TrayIconBuilder;
-use tauri::{AppHandle, Emitter, Listener, Manager};
+use tauri::{AppHandle, Listener, Manager};
 use tauri_plugin_autostart::MacosLauncher;
 use tauri_plugin_log::{Builder as LogBuilder, RotationStrategy, Target, TargetKind};
 
@@ -222,6 +224,8 @@ fn initialize_core_logic(app_handle: &AppHandle) {
     app_handle.manage(history_manager.clone());
     app_handle.manage(tray::TrayState::new());
     app_handle.manage(TranscriptionJobManager::new(app_handle));
+    notes::init(app_handle).expect("Failed to initialize notes");
+    updates::init(app_handle);
 
     // Note: Shortcuts are NOT initialized here.
     // The frontend is responsible for calling the `initialize_shortcuts` command
@@ -303,9 +307,10 @@ fn initialize_core_logic(app_handle: &AppHandle) {
                 let settings = settings::get_settings(app);
                 if settings::update_checks_effectively_enabled(&settings) {
                     show_main_window(app);
-                    let _ = app.emit("check-for-updates", ());
+                    updates::check_now(app);
                 }
             }
+            "record_note" => notes::toggle_recording(app),
             "copy_last_transcript" => {
                 tray::copy_last_transcript(app);
             }
@@ -397,18 +402,6 @@ fn initialize_core_logic(app_handle: &AppHandle) {
 
     // Create the recording overlay window (hidden by default)
     utils::create_recording_overlay(app_handle);
-}
-
-#[tauri::command]
-#[specta::specta]
-fn trigger_update_check(app: AppHandle) -> Result<(), String> {
-    let settings = settings::get_settings(&app);
-    if !settings::update_checks_effectively_enabled(&settings) {
-        return Ok(());
-    }
-    app.emit("check-for-updates", ())
-        .map_err(|e| e.to_string())?;
-    Ok(())
 }
 
 /// Whether `--no-tray` was passed; the settings page then treats the tray as off.
@@ -663,7 +656,7 @@ fn run_headless_transcription(app: &AppHandle, args: &CliArgs) -> i32 {
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
-pub fn run(cli_args: CliArgs) {
+pub fn run(mut cli_args: CliArgs) {
     // Avoid ggml-metal residency-set teardown assertions when a native engine
     // outlives the Tauri shutdown sequence (#1902). This must happen before
     // transcribe-cpp initializes its Metal device. Advanced users can restore
@@ -684,6 +677,7 @@ pub fn run(cli_args: CliArgs) {
 
     // Detect portable mode before anything else
     portable::init();
+    cli_args.start_hidden |= updates::take_hidden_mark();
 
     // Parse console logging directives from RUST_LOG, falling back to info-level logging
     // when the variable is unset
@@ -760,7 +754,9 @@ pub fn run(cli_args: CliArgs) {
             shortcut::handy_keys::stop_handy_keys_recording,
             secure_input::get_secure_input_status,
             secure_input::run_keyboard_diagnostic,
-            trigger_update_check,
+            updates::get_update_status,
+            updates::check_for_updates,
+            updates::install_update,
             show_main_window_command,
             is_no_tray_flag_set,
             commands::cancel_operation,
@@ -826,6 +822,19 @@ pub fn run(cli_args: CliArgs) {
             commands::history::update_history_limit,
             commands::history::update_recording_retention_period,
             helpers::clamshell::is_laptop,
+            notes::list_notes,
+            notes::open_note,
+            notes::create_note,
+            notes::update_note,
+            notes::delete_note,
+            notes::discard_blank_note,
+            notes::note_markdown,
+            notes::start_note_recording,
+            notes::stop_note_recording,
+            notes::get_note_recording,
+            notes::summarize_note,
+            notes::get_note_connections,
+            notes::set_note_connection,
             notices::get_active_notices,
             notices::dismiss_notice,
             notices::dismiss_overlay_notice,
@@ -837,6 +846,8 @@ pub fn run(cli_args: CliArgs) {
             managers::transcription::StreamPhaseEvent,
             transcription_coordinator::RecordingStateEvent,
             actions::TranscriptionCompleteEvent,
+            notes::NoteEvent,
+            updates::UpdateStatus,
             notices::NoticesChanged,
         ]);
 
@@ -1193,8 +1204,6 @@ pub fn run(cli_args: CliArgs) {
     #[cfg(target_os = "macos")]
     apply_startup_activation_policy(&mut app, headless_mode);
 
-    // `app` is only used by the macOS arm.
-    #[cfg_attr(not(target_os = "macos"), allow(unused_variables))]
     app.run(|app, event| match &event {
         #[cfg(target_os = "macos")]
         tauri::RunEvent::Reopen { .. } => {
@@ -1213,6 +1222,7 @@ pub fn run(cli_args: CliArgs) {
             }
             show_main_window(app);
         }
+        tauri::RunEvent::Exit => updates::install_on_exit(app),
         // No transcription teardown on exit: transcribe.cpp runs only in the
         // worker process, which exits by itself as soon as this process's end
         // of its stdin closes, even if it is hung. Waiting on an unload here

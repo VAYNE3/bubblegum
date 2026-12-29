@@ -34,6 +34,7 @@ pub enum NoticeSource {
     Dictation,
     File,
     Model,
+    Note,
 }
 
 /// The frontend maps each code to its text in `src/lib/notices.ts`.
@@ -52,6 +53,7 @@ pub enum NoticeCode {
     EditFailed,
     FileTranscriptionFailed,
     FilePostProcessFailed,
+    NoteRecordingFailed,
 }
 
 impl NoticeCode {
@@ -67,7 +69,8 @@ impl NoticeCode {
             | Self::ModelLoadFailed
             | Self::NoModelSelected
             | Self::EditFailed
-            | Self::FileTranscriptionFailed => NoticeLevel::Error,
+            | Self::FileTranscriptionFailed
+            | Self::NoteRecordingFailed => NoticeLevel::Error,
             Self::PostProcessFailed | Self::FilePostProcessFailed => NoticeLevel::Warning,
         }
     }
@@ -88,6 +91,7 @@ impl NoticeCode {
             Self::EditFailed => &strings.edit_failed_title,
             Self::FileTranscriptionFailed => &strings.file_transcription_failed_title,
             Self::FilePostProcessFailed => &strings.file_post_process_failed_title,
+            Self::NoteRecordingFailed => &strings.note_recording_failed_title,
         }
     }
 }

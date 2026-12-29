@@ -1016,6 +1016,20 @@ pub fn get_default_settings() -> AppSettings {
             current_binding: default_edit_shortcut.to_string(),
         },
     );
+    #[cfg(target_os = "macos")]
+    let default_note_shortcut = "option+shift+n";
+    #[cfg(not(target_os = "macos"))]
+    let default_note_shortcut = "ctrl+alt+n";
+    bindings.insert(
+        "record_note".to_string(),
+        ShortcutBinding {
+            id: "record_note".to_string(),
+            name: "Record a Note".to_string(),
+            description: "Starts a new note, or ends the one being recorded.".to_string(),
+            default_binding: default_note_shortcut.to_string(),
+            current_binding: default_note_shortcut.to_string(),
+        },
+    );
     bindings.insert(
         "cancel".to_string(),
         ShortcutBinding {
@@ -1482,8 +1496,7 @@ fn self_update_possible() -> bool {
 
 #[cfg(not(target_os = "linux"))]
 fn self_update_possible() -> bool {
-    // Handy's releases would replace Bubblegum with Handy.
-    false
+    true
 }
 
 /// Update checks are forced off (without touching the persisted setting) when
