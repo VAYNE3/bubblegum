@@ -8,14 +8,14 @@ cd ${0:h}
 source env.sh
 keys=$HOME/.bubblegum-signing
 out=$PWD/.out
-version=$(plutil -extract version raw -o - handy/src-tauri/tauri.conf.json)
+version=$(plutil -extract version raw -o - app/src-tauri/tauri.conf.json)
 site=https://github.com/VAYNE3/bubblegum/releases/download/v$version
 mac=Bubblegum-$version-mac-universal
 windows=Bubblegum-$version-windows-x64-setup.exe
 mkdir -p $out
 
 sign_update() {
-  (cd handy && bunx tauri signer sign -f $keys/update.key -p "" $1 >/dev/null)
+  (cd app && bunx tauri signer sign -f $keys/update.key -p "" $1 >/dev/null)
 }
 
 case $1 in
@@ -24,7 +24,7 @@ mac)
   # One certificate for every version, so macOS keeps the permissions it gave
   # the last one. An ad hoc signature would be a new app each time.
   security unlock-keychain -p "$(<$keys/mac.password)" $keys/mac.keychain-db
-  codesign --force --options runtime --entitlements handy/src-tauri/Entitlements.plist \
+  codesign --force --options runtime --entitlements app/src-tauri/Entitlements.plist \
     --keychain $keys/mac.keychain-db --sign "Bubblegum Signing" $app
   codesign --verify --deep --strict $app
   rm -f $out/$mac.zip $out/$mac.app.tar.gz $out/$mac.app.tar.gz.sig

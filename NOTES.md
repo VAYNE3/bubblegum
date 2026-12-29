@@ -7,12 +7,12 @@ The interface is English only. Persian is only something the app hears and types
 
 | Path | What |
 |---|---|
-| `handy/` | The app. Its own rules are in `handy/AGENTS.md` |
-| `handy/src-tauri/src/engine_supervisor/duo.rs` | The two engines side by side |
-| `handy/src-tauri/crates/tinyasr/` | Persian engine used by the app. `tinyasr/` is an identical copy used by `bench/`: change both |
-| `handy/src-tauri/resources/bubblegum/` | Bundled models (`fa.tzf`, `en-fa.tzf`) |
-| `handy/src-tauri/src/notes/` | Notes: recording, storage, summaries, and the MCP server (`Bubblegum --mcp`) that Claude and ChatGPT use |
-| `handy/src-tauri/src/updates.rs` | Automatic updates |
+| `app/` | The app. Its own rules are in `app/AGENTS.md` |
+| `app/src-tauri/src/engine_supervisor/duo.rs` | The two engines side by side |
+| `app/src-tauri/crates/tinyasr/` | Persian engine used by the app. `tinyasr/` is an identical copy used by `bench/`: change both |
+| `app/src-tauri/resources/bubblegum/` | Bundled models (`fa.tzf`, `en-fa.tzf`) |
+| `app/src-tauri/src/notes/` | Notes: recording, storage, summaries, and the MCP server (`Bubblegum --mcp`) that Claude and ChatGPT use |
+| `app/src-tauri/src/updates.rs` | Automatic updates |
 | `release.sh` | Signs and packs a release |
 | `i18n/build.py`, `i18n/new.txt` | Generate the app's strings. Edit these, not the locale files, then run `python3 i18n/build.py` here |
 | `preview/` | The interface in a browser with a fake backend. `node shots.mjs` there remakes the README pictures in `docs/screens/` |
@@ -23,8 +23,8 @@ Not in git, only on the Mac: `data/` (7 GB of audio), `ck/` (training checkpoint
 ## Build and check
 
 ```bash
-source env.sh && cd handy
-bunx tauri build --bundles app -- --offline   # app lands in $TMPDIR/target-handy/release/bundle/macos
+source env.sh && cd app
+bunx tauri build --bundles app -- --offline   # app lands in $TMPDIR/target-app/release/bundle/macos
 bunx tauri build --target universal-apple-darwin --bundles app -- --offline   # Apple Silicon and Intel, for releases
 bunx tsc --noEmit; bunx eslint src; bun run check:translations; bun run check:color-fallbacks
 cd src-tauri && cargo test --offline
@@ -38,7 +38,7 @@ and has it transcribe an English sentence.
 
 ## Release
 
-1. Raise the version in `handy/src-tauri/tauri.conf.json`, `Cargo.toml` and `Cargo.lock`, and write `handy/src/content/release-notes/<version>.md`.
+1. Raise the version in `app/src-tauri/tauri.conf.json`, `Cargo.toml` and `Cargo.lock`, and write `app/src/content/release-notes/<version>.md`.
 2. Build the universal Mac app, then `./release.sh mac`.
 3. Run the Windows workflow and put its setup in `.out/` as `Bubblegum-<version>-windows-x64-setup.exe`, then `./release.sh publish`.
 4. Upload to a GitHub release tagged `v<version>`: the Mac `.zip`, the `.app.tar.gz`, the Windows setup and `latest.json`. Installed apps read `latest.json` from the newest release, so publish only when all four are there.
@@ -50,7 +50,7 @@ later update, and without the certificate Macs ask for all permissions again. Ke
 
 - The permission is now System Settings > Privacy & Security > System & App Protection Override: a list with + and −,
   for all apps or chosen ones. The old request shows no window and adds nothing to the list.
-- `handy/src-tauri/src/commands/accessibility.rs` asks about all apps and always opens that page.
+- `app/src-tauri/src/commands/accessibility.rs` asks about all apps and always opens that page.
   Do not go back to `tauri-plugin-macos-permissions` for this check: it says yes when a single app is allowed.
 - Releases are signed with our own certificate, so macOS sees the same app after an update and keeps its permissions.
   1.0.0 and plain local builds are signed ad hoc: each is a new app to macOS, to be removed from the list and added again.

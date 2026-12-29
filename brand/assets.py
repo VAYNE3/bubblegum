@@ -1,6 +1,6 @@
 import numpy as np, subprocess, os
 from PIL import Image, ImageDraw, ImageFilter
-H='../handy/src-tauri/'; icon=Image.open('icon.png').convert('RGBA'); mark=Image.open('mark.png').convert('RGBA')
+H='../app/src-tauri/'; icon=Image.open('icon.png').convert('RGBA'); mark=Image.open('mark.png').convert('RGBA')
 L=Image.LANCZOS
 for n,s in (('32x32',32),('64x64',64),('128x128',128),('128x128@2x',256),('icon',512),('logo',1024)): icon.resize((s,s),L).save(H+f'icons/{n}.png')
 for s in (30,44,71,89,107,142,150,284,310): icon.resize((s,s),L).save(H+f'icons/Square{s}x{s}Logo.png')
@@ -8,7 +8,7 @@ icon.resize((50,50),L).save(H+'icons/StoreLogo.png')
 icon.save(H+'icons/icon.ico',sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(256,256)])
 icon.save(H+'icons/icon.icns')
 m=mark.crop(mark.getbbox()); side=max(m.size); sq=Image.new('RGBA',(side,side)); sq.paste(m,((side-m.width)//2,(side-m.height)//2)); sq.save('mark-tight.png')
-os.makedirs('../handy/src/assets/brand',exist_ok=True); sq.resize((560,560),L).save('../handy/src/assets/brand/gum.webp',quality=90,method=6)
+os.makedirs('../app/src/assets/brand',exist_ok=True); sq.resize((560,560),L).save('../app/src/assets/brand/gum.webp',quality=90,method=6)
 # menu bar glyphs: the bubble's silhouette at 8x
 K=8;N=64*K
 def sil(size,dx=0,dy=0):

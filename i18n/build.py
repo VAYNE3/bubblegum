@@ -1,5 +1,5 @@
 import json,re,glob,os
-R='handy/src/i18n/locales/'
+R='app/src/i18n/locales/'
 def get(d,k):
     for p in k.split('.'):
         if not isinstance(d,dict) or p not in d: return None

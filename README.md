@@ -100,7 +100,7 @@ Version 1.0.0 can't do this yet, so moving from it takes one last download. On a
 You need [Rust](https://rustup.rs), [Bun](https://bun.sh) and CMake. On a Mac:
 
 ```bash
-cd handy
+cd app
 bun install
 rustup target add aarch64-apple-darwin x86_64-apple-darwin
 CMAKE_POLICY_VERSION_MINIMUM=3.5 bun run tauri build --target universal-apple-darwin --bundles app

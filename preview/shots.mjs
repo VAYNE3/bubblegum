@@ -9,7 +9,7 @@ mkdirSync(out, { recursive: true });
 const url = "http://localhost:1420";
 const vite = spawn("node_modules/.bin/vite", ["--config", "vite.config.mts"], { stdio: "ignore" });
 const uri = (buffer, type = "png") => `data:image/${type};base64,${buffer.toString("base64")}`;
-const gum = uri(readFileSync(new URL("../handy/src/assets/brand/gum.webp", import.meta.url)), "webp");
+const gum = uri(readFileSync(new URL("../app/src/assets/brand/gum.webp", import.meta.url)), "webp");
 const LEVELS = [0.35, 0.6, 0.95, 0.7, 0.9, 0.55, 0.8, 0.45, 0.25, 0, 0, 0, 0, 0, 0, 0];
 
 const CSS = `
