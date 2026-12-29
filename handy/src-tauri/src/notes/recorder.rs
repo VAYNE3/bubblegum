@@ -38,7 +38,8 @@ pub struct NoteRecording {
     /// Stopped, with the last words still being written down.
     pub finishing: bool,
     pub microphone: bool,
-    /// Whether what the computer plays is being heard too.
+    /// Whether anything the computer plays has been heard. Without the
+    /// permission macOS hands out silence, not an error.
     pub system_audio: bool,
 }
 
@@ -208,10 +209,12 @@ impl NoteRecorder {
         let mut system: Option<Source> = None;
         let mut checked: Option<Instant> = None;
         let mut ever_opened = false;
+        let mut system_heard = false;
 
         while !stop.load(Ordering::Acquire) {
             if checked.is_none_or(|at| at.elapsed() >= DEVICE_CHECK) {
                 self.open_sources(&to, &mut microphone, &mut system, checked.is_none())?;
+                system_heard &= system.is_some();
                 if microphone.is_none() && system.is_none() && !ever_opened {
                     return Err(anyhow!("Neither the microphone nor the sound could be opened"));
                 }
@@ -227,6 +230,13 @@ impl NoteRecorder {
                 Speaker::Me => (&mut microphone, &mut mine),
                 Speaker::Others => (&mut system, &mut theirs),
             };
+            if packet.speaker == Speaker::Others
+                && !system_heard
+                && packet.samples.iter().any(|sample| *sample != 0.0)
+            {
+                system_heard = true;
+                self.update(|state| state.system_audio = true);
+            }
             // Left over from a device that was just closed.
             let Some(source) = source.as_mut() else {
                 continue;
@@ -292,7 +302,8 @@ impl NoteRecorder {
         let (has_microphone, has_system) = (microphone.is_some(), system.is_some());
         self.update(|state| {
             state.microphone = has_microphone;
-            state.system_audio = has_system;
+            // Turned on by the first sound that comes in.
+            state.system_audio &= has_system;
         });
         Ok(())
     }

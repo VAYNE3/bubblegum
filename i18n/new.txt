@@ -104,8 +104,8 @@ notes.hearing.starting|Starting...|در حال شروع...
 notes.hearing.startingNote|Opening the microphone.|باز کردن میکروفون.
 notes.hearing.both|Hearing you and your computer|تو و کامپیوترت شنیده می‌شوید
 notes.hearing.bothNote|You can close the window. It keeps going.|می‌توانی پنجره را ببندی. ادامه می‌دهد.
-notes.hearing.you|Hearing only you|فقط تو شنیده می‌شوی
-notes.hearing.youNote|Your computer's sound isn't available, so others are heard only through the speakers.|صدای کامپیوتر در دسترس نیست و بقیه فقط از بلندگو شنیده می‌شوند.
+notes.hearing.you|Hearing you, nothing from your computer yet|تو شنیده می‌شوی، هنوز چیزی از کامپیوتر نه
+notes.hearing.youNote|On a call? Bubblegum also needs permission to record your computer's sound.|در تماسی؟ بابلگام برای ضبط صدای کامپیوتر هم اجازه لازم دارد.
 notes.hearing.computer|Hearing only your computer|فقط کامپیوترت شنیده می‌شود
 notes.hearing.computerNote|The microphone isn't available.|میکروفون در دسترس نیست.
 notes.hearing.finishing|Writing down the last words...|نوشتن آخرین حرف‌ها...

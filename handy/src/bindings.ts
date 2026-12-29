@@ -1560,7 +1560,8 @@ zero_at: number;
  */
 finishing: boolean; microphone: boolean; 
 /**
- * Whether what the computer plays is being heard too.
+ * Whether anything the computer plays has been heard. Without the
+ * permission macOS hands out silence, not an error.
  */
 system_audio: boolean }
 export type Notice = { code: NoticeCode; level: NoticeLevel; source: NoticeSource; 

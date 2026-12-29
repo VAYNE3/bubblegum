@@ -1098,8 +1098,8 @@
       "finishingNote": "This takes a moment.",
       "starting": "Starting...",
       "startingNote": "Opening the microphone.",
-      "you": "Hearing only you",
-      "youNote": "Your computer's sound isn't available, so others are heard only through the speakers."
+      "you": "Hearing you, nothing from your computer yet",
+      "youNote": "On a call? Bubblegum also needs permission to record your computer's sound."
     },
     "hero": "Every word of the meeting, on your computer",
     "heroNote": "Bubblegum hears you and the call, and writes both down as you talk. Only the text is kept, and it stays on this computer.",
