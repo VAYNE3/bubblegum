@@ -10,8 +10,8 @@ Say it, don't type it. Hold a shortcut, talk, and your words appear where your c
 
 | | File | Works on |
 |---|---|---|
-| Mac | `Bubblegum-1.1.0-mac-universal.zip` | macOS 11 or later, Apple Silicon and Intel |
-| Windows | `Bubblegum-1.1.0-windows-x64-setup.exe` | Windows 10 or 11, 64-bit |
+| Mac | `Bubblegum-1.1.1-mac-universal.zip` | macOS 11 or later, Apple Silicon and Intel |
+| Windows | `Bubblegum-1.1.1-windows-x64-setup.exe` | Windows 10 or 11, 64-bit |
 
 ## What it does
 
