@@ -2,7 +2,9 @@
 
 # Bubblegum
 
-Hold a shortcut, talk, and your words appear where your cursor is. Bubblegum understands Persian and English, tells them apart by itself, and turns speech into text on your own computer. It can also take notes in your meetings.
+Say it, don't type it. Hold a shortcut, talk, and your words appear where your cursor is. Record a meeting, and it writes the notes.
+
+**One engine, two languages, under 75 MB.** A compact engine is built in. It understands Persian and English together and switches between them by itself. There is nothing else to download, no account, and it runs on your own computer, even offline.
 
 **[Download for Mac or Windows](https://github.com/VAYNE3/bubblegum/releases/latest)**
 
@@ -11,15 +13,18 @@ Hold a shortcut, talk, and your words appear where your cursor is. Bubblegum und
 | Mac | `Bubblegum-1.1.0-mac-universal.zip` | macOS 11 or later, Apple Silicon and Intel |
 | Windows | `Bubblegum-1.1.0-windows-x64-setup.exe` | Windows 10 or 11, 64-bit |
 
-## Why you might like it
+## What it does
 
-- **Persian that works.** Everyday spoken Persian, with English words mixed in.
-- **Private.** Your voice is turned into text on your computer and is never uploaded.
-- **Works offline.** Both languages are built in. A more accurate English model is one click away (697 MB).
-- **Works in any app.** If you can type there, you can talk there.
-- **Light.** Live Persian uses about half of one processor core on an Apple Silicon Mac, and only while you talk.
+- **Two languages, one small engine.** Persian and English live in the same built-in engine, under 75 MB in all. Mix them in one sentence; there is no switch to press.
+- **Dictate anywhere.** If you can type there, you can talk there.
+- **Notes for your meetings.** It writes down you and the call, then sums it up.
+- **Edit by voice.** Select text and say what to change.
+- **Private.** Your voice is turned into text on your computer. It is never uploaded.
+- **Light.** Live Persian dictation uses about half of one processor core on an Apple Silicon Mac, and only while you talk.
 - **Stays up to date.** From 1.1.0 on, new versions install themselves.
-- **Free and open source.** No account and no subscription.
+- **Free and open source.** No subscription, no limits.
+
+Want even more accurate English? A larger model (697 MB) is one click away, and optional.
 
 ## See your words as you say them
 
@@ -35,7 +40,7 @@ Press Record and talk. Bubblegum listens to your microphone and to the call on y
 
 - Type your own notes while it records.
 - Get a summary with decisions and next steps, from the AI service you choose. Apple Intelligence does it on your Mac, best in English; for Persian, an online service or Claude does better.
-- Search every word that was said, in Persian or English.
+- Search every word that was said.
 
 Hearing the call needs macOS 14.6 or later, or Windows. On older Macs it records your microphone only. Tell the others before you record them: in many places you need their permission.
 
@@ -103,8 +108,6 @@ CMAKE_POLICY_VERSION_MINIMUM=3.5 bun run tauri build --target universal-apple-da
 
 The Windows steps are in [`windows.yml`](.github/workflows/windows.yml). [`NOTES.md`](NOTES.md) explains how the project is laid out.
 
-## Thanks and licence
+## Licence
 
-Bubblegum is a redesigned fork of [Handy](https://github.com/cjpais/Handy) by CJ Pais ([MIT](handy/LICENSE-Handy-MIT)). Persian and built-in English speech recognition is [tinyasr](https://github.com/dkaraush/tinyasr) by dkaraush. The larger English model is NVIDIA's Parakeet, downloaded separately under its own licence. Voice detection is [Silero VAD](https://github.com/snakers4/silero-vad), and the Persian typeface is [Vazirmatn](https://github.com/rastikerdar/vazirmatn).
-
-Because of tinyasr, the whole app is [GPL-3.0-or-later](LICENSE).
+[GPL-3.0-or-later](LICENSE). Open-source parts and their licences are listed in [THIRD-PARTY.md](THIRD-PARTY.md).

@@ -1,6 +1,6 @@
 # Bubblegum: working notes
 
-Dictation app for Mac and Windows. Handy v0.10.3 (Tauri 2, Rust and React) with tinyasr for Persian and Parakeet for English.
+Dictation and notes app for Mac and Windows: Tauri 2, Rust and React. One built-in engine for Persian and English, under 75 MB. Parakeet is an optional, larger English model.
 The interface is English only. Persian is only something the app hears and types.
 
 ## Where things are
@@ -65,5 +65,7 @@ later update, and without the certificate Macs ask for all permissions again. Ke
 
 ## Not tested yet
 
-Real microphone dictation, pasting into other apps, and Voice Edit: they need the Accessibility permission.
-Per-app writing styles, as in Wispr Flow, are not built.
+- Pasting into other apps and Voice Edit: they need the Accessibility permission.
+- Notes on a real call, on an Intel Mac, and sound recording on a real Windows PC.
+- Automatic updates on Windows. On a Mac they were tried end to end: on quitting and while idle.
+- Per-app writing styles are not built.

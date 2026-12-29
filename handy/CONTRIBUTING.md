@@ -235,7 +235,7 @@ Community feedback is essential to keeping Handy the best it can be for everyone
 In your PR description, please include:
 
 - Whether AI was used (yes/no)
-- Which tools were used (e.g., "Claude Code", "GitHub Copilot", "ChatGPT")
+- Which tools were used
 - How extensively it was used (e.g., "generated boilerplate", "helped debug", "wrote most of the code")
 
 ### Code Style Guidelines

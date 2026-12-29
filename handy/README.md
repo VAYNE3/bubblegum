@@ -1,7 +1,5 @@
-# Bubblegum
+# Bubblegum, the app
 
-Dictation for the Mac: hold a shortcut, talk in Persian or English, and the words appear where your cursor is. Speech is recognized on the Mac itself.
+Say it, don't type it. The app itself: `src/` is the interface, `src-tauri/` is everything behind it. The project's [README](../README.md) shows what it does.
 
-Bubblegum is a redesigned fork of [Handy](https://github.com/cjpais/Handy) by CJ Pais (MIT, see `LICENSE-Handy-MIT`). Persian speech is recognized by [tinyasr](https://github.com/dkaraush/tinyasr) (GPL-3.0-or-later), so the whole app is GPL-3.0-or-later; see `LICENSE`. English uses NVIDIA's Parakeet, downloaded separately under its own licence.
-
-Build: `bun install`, then `bun run tauri build --bundles app`.
+Build: `bun install`, then `bun run tauri build --bundles app`. Licences: [THIRD-PARTY.md](../THIRD-PARTY.md).
