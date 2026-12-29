@@ -82,10 +82,11 @@ jobs:
           $voice.Speak("The weather is nice today, so we are going to walk to the park.")
           $voice.Dispose()
 
-          function Run($name, $arguments) {
+          function Run($name, $arguments, $in) {
             $out = Join-Path $env:RUNNER_TEMP "$name.out"
             $err = Join-Path $env:RUNNER_TEMP "$name.err"
-            $p = Start-Process $app -ArgumentList $arguments -PassThru -NoNewWindow -RedirectStandardOutput $out -RedirectStandardError $err
+            $more = if ($in) { @{ RedirectStandardInput = $in } } else { @{} }
+            $p = Start-Process $app -ArgumentList $arguments @more -PassThru -NoNewWindow -RedirectStandardOutput $out -RedirectStandardError $err
             $null = $p.Handle
             if (-not $p.WaitForExit(300000)) { $p.Kill(); throw "$name timed out" }
             $text = Get-Content $out -Raw -Encoding utf8
@@ -99,8 +100,9 @@ jobs:
           $say = '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}',
             '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"create_note","arguments":{"title":"Hello from CI","text":"It works"}}}',
             '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"list_notes","arguments":{}}}'
-          $said = ($say | & $app --mcp) -join "`n"
-          Write-Host $said
+          $asked = Join-Path $env:RUNNER_TEMP "asked.jsonl"
+          Set-Content $asked $say -Encoding ascii
+          $said = Run "notes" @("--mcp") $asked
           if ($said -notmatch "Hello from CI") { throw "The notes server didn't answer" }
 
           $heard = Run "transcribe" @("--transcribe-file", $wav, "--model", "bubblegum-duo", "--json")

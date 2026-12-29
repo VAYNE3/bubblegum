@@ -27,7 +27,7 @@ mac)
   codesign --force --options runtime --entitlements handy/src-tauri/Entitlements.plist \
     --keychain $keys/mac.keychain-db --sign "Bubblegum Signing" $app
   codesign --verify --deep --strict $app
-  rm -f $out/$mac.zip $out/$mac.app.tar.gz*
+  rm -f $out/$mac.zip $out/$mac.app.tar.gz $out/$mac.app.tar.gz.sig
   ditto -c -k --norsrc --keepParent $app $out/$mac.zip
   COPYFILE_DISABLE=1 tar -czf $out/$mac.app.tar.gz -C ${app:h} ${app:t}
   sign_update $out/$mac.app.tar.gz
