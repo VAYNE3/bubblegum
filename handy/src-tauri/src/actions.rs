@@ -313,6 +313,7 @@ async fn post_process_transcription(
                     &system_prompt,
                     &user_content,
                     token_limit,
+                    apple_intelligence::Shape::Cleaned,
                 ) {
                     Ok(result) => {
                         if result.trim().is_empty() {

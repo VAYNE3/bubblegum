@@ -15,7 +15,8 @@ public func isAppleIntelligenceAvailable() -> Int32 {
 public func processTextWithSystemPrompt(
     _ systemPrompt: UnsafePointer<CChar>,
     _ userContent: UnsafePointer<CChar>,
-    maxTokens: Int32
+    maxTokens: Int32,
+    shape: Int32
 ) -> UnsafeMutablePointer<AppleLLMResponse> {
     let responsePtr = ResponsePointer.allocate(capacity: 1)
     // Initialize with safe defaults

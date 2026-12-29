@@ -34,7 +34,7 @@ Hold the shortcut and talk, or tap it to go hands-free. It is <kbd>Option</kbd> 
 Press Record and talk. Bubblegum listens to your microphone and to the call on your computer, and writes down both, marked **Me** and **Others**. No bot joins the meeting, there is no time limit, and only the text is kept.
 
 - Type your own notes while it records.
-- Get a summary with decisions and next steps, from the AI service you choose.
+- Get a summary with decisions and next steps, from the AI service you choose. Apple Intelligence does it on your Mac, best in English; for Persian, an online service or Claude does better.
 - Search every word that was said, in Persian or English.
 
 Hearing the call needs macOS 14.6 or later, or Windows. On older Macs it records your microphone only. Tell the others before you record them: in many places you need their permission.

@@ -26,7 +26,18 @@ extern "C" {
         system_prompt: *const c_char,
         user_content: *const c_char,
         max_tokens: i32,
+        shape: i32,
     ) -> *mut AppleLLMResponse;
+}
+
+/// What the answer should look like. The numbers are Swift's too.
+#[derive(Clone, Copy)]
+pub enum Shape {
+    /// The text that was sent, corrected.
+    Cleaned = 0,
+    Free = 1,
+    /// A recording's summary, in Markdown.
+    Summary = 2,
 }
 
 /// Process text with Apple Intelligence using separate system prompt and user content
@@ -34,12 +45,18 @@ pub fn process_text_with_system_prompt(
     system_prompt: &str,
     user_content: &str,
     max_tokens: i32,
+    shape: Shape,
 ) -> Result<String, String> {
     let system_cstr = CString::new(system_prompt).map_err(|e| e.to_string())?;
     let user_cstr = CString::new(user_content).map_err(|e| e.to_string())?;
 
     let response_ptr = unsafe {
-        process_text_with_system_prompt_apple(system_cstr.as_ptr(), user_cstr.as_ptr(), max_tokens)
+        process_text_with_system_prompt_apple(
+            system_cstr.as_ptr(),
+            user_cstr.as_ptr(),
+            max_tokens,
+            shape as i32,
+        )
     };
 
     if response_ptr.is_null() {

@@ -23,6 +23,10 @@ Two or three sentences on what it was about.\n\
 ## Decisions\n- ...\n\
 ## Next steps\n- [ ] who: what, by when\n";
 
+/// For Apple's model, which gets the layout field by field.
+const SUMMARY_APPLE: &str = "Summarize this recording for the person who made it. \"Me\" is \
+that person, \"Others\" is everyone else. Give weight to what they typed themselves.";
+
 const PART: &str = "This is one part of a longer recording. List every point, decision, \
 number and task in it, as short Markdown bullets. \"Me\" is the person who recorded it.";
 
@@ -97,7 +101,7 @@ pub async fn summarize(
         }
         let mut points = Vec::with_capacity(parts.len());
         for part in parts {
-            points.push(ask(settings, provider, model, &format!("{PART}\n{RULES}"), part).await?);
+            points.push(ask(settings, provider, model, PART, part).await?);
         }
         transcript = points.join("\n");
     }
@@ -115,7 +119,7 @@ pub async fn summarize(
         settings,
         provider,
         model,
-        &format!("{SUMMARY}\n{RULES}"),
+        SUMMARY,
         material,
     )
     .await?;
@@ -130,7 +134,9 @@ async fn ask(
     material: String,
 ) -> Result<String, String> {
     if provider.id == APPLE_INTELLIGENCE_PROVIDER_ID {
-        return ask_apple(instructions.to_string(), material).await;
+        let whole = instructions == SUMMARY;
+        let instructions = if whole { SUMMARY_APPLE } else { instructions };
+        return ask_apple(format!("{instructions}\n{RULES}"), material, whole).await;
     }
     let api_key = settings
         .post_process_api_keys
@@ -142,7 +148,7 @@ async fn ask(
         provider,
         api_key,
         model,
-        format!("{instructions}\n\n{material}"),
+        format!("{instructions}\n{RULES}\n\n{material}"),
         skip_reasoning,
     )
     .await?
@@ -155,27 +161,48 @@ async fn ask(
 }
 
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
-async fn ask_apple(instructions: String, material: String) -> Result<String, String> {
+async fn ask_apple(instructions: String, material: String, whole: bool) -> Result<String, String> {
     use crate::apple_intelligence as apple;
     if !apple::check_apple_intelligence_availability() {
         return Err(NO_MODEL.into());
     }
+    let shape = if whole {
+        apple::Shape::Summary
+    } else {
+        apple::Shape::Free
+    };
     // It blocks until the whole answer is there.
     tauri::async_runtime::spawn_blocking(move || {
-        apple::process_text_with_system_prompt(&instructions, &material, 0)
+        apple::process_text_with_system_prompt(&instructions, &material, 0, shape)
     })
     .await
     .map_err(|e| e.to_string())?
 }
 
 #[cfg(not(all(target_os = "macos", target_arch = "aarch64")))]
-async fn ask_apple(_: String, _: String) -> Result<String, String> {
+async fn ask_apple(_: String, _: String, _: bool) -> Result<String, String> {
     Err(NO_MODEL.into())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Needs a Mac with Apple Intelligence turned on.
+    #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+    #[test]
+    #[ignore]
+    fn apple_intelligence_summarizes() {
+        let said = "<transcript>\nMe: We launch on Thursday at ten. I'll move the price up by \
+Tuesday.\nOthers: Persian pages load the font twice. I'll fix it by Wednesday.\n</transcript>";
+        let instructions = format!("{SUMMARY_APPLE}\n{RULES}");
+        let answer =
+            tauri::async_runtime::block_on(ask_apple(instructions, said.into(), true)).unwrap();
+        println!("{answer}");
+        let (title, summary) = split_title(&answer);
+        assert!(title.is_some());
+        assert!(summary.contains("## Next steps\n- [ ] "));
+    }
 
     #[test]
     fn the_first_heading_is_the_title() {

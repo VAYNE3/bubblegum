@@ -8,6 +8,50 @@ private struct CleanedTranscript: Sendable {
     let cleanedText: String
 }
 
+/// Asked for field by field: told to write the whole layout itself, the
+/// small model on the Mac mixes the sections up.
+@available(macOS 26.0, *)
+@Generable
+private struct RecordingSummary: Sendable {
+    @Generable
+    struct Step: Sendable {
+        @Guide(description: "Who does it: Me, or a name")
+        let who: String
+        @Guide(description: "What they will do")
+        let what: String
+        @Guide(description: "When it is due, or empty")
+        let due: String
+    }
+
+    @Guide(description: "A title of two to six words")
+    let title: String
+    @Guide(description: "Two or three sentences on what it was about")
+    let overview: String
+    @Guide(description: "The most important facts, one short sentence each")
+    let keyPoints: [String]
+    @Guide(description: "What was decided. Empty if nothing was")
+    let decisions: [String]
+    @Guide(description: "Tasks somebody took on. Empty if there are none")
+    let nextSteps: [Step]
+
+    var markdown: String {
+        var parts = ["# \(title)", overview]
+        func section(_ name: String, _ lines: [String]) {
+            if !lines.isEmpty {
+                parts.append(([name] + lines).joined(separator: "\n"))
+            }
+        }
+        section("## Key points", keyPoints.map { "- \($0)" })
+        section("## Decisions", decisions.map { "- \($0)" })
+        section("## Next steps", nextSteps.map { step in
+            let who = step.who.isEmpty ? "" : "\(step.who): "
+            let due = step.due.isEmpty ? "" : ", \(step.due)"
+            return "- [ ] \(who)\(step.what)\(due)"
+        })
+        return parts.joined(separator: "\n\n")
+    }
+}
+
 // MARK: - Swift implementation for Apple LLM integration
 // This file is compiled via Cargo build script for Apple Silicon targets
 
@@ -54,7 +98,8 @@ public func isAppleIntelligenceAvailable() -> Int32 {
 public func processTextWithSystemPrompt(
     _ systemPrompt: UnsafePointer<CChar>,
     _ userContent: UnsafePointer<CChar>,
-    maxTokens: Int32
+    maxTokens: Int32,
+    shape: Int32
 ) -> UnsafeMutablePointer<AppleLLMResponse> {
     let swiftSystemPrompt = String(cString: systemPrompt)
     let swiftUserContent = String(cString: userContent)
@@ -95,7 +140,15 @@ public func processTextWithSystemPrompt(
             )
             var output: String
 
-            do {
+            switch shape {
+            case 1:
+                output = try await session.respond(to: swiftUserContent).content
+            case 2:
+                output = try await session.respond(
+                    to: swiftUserContent,
+                    generating: RecordingSummary.self
+                ).content.markdown
+            default: do {
                 let structured = try await session.respond(
                     to: swiftUserContent,
                     generating: CleanedTranscript.self
@@ -104,6 +157,7 @@ public func processTextWithSystemPrompt(
             } catch {
                 let fallbackGeneration = try await session.respond(to: swiftUserContent)
                 output = fallbackGeneration.content
+            }
             }
 
             if tokenLimit > 0 {
