@@ -7,6 +7,11 @@
 //! code-signing certificate's developer name instead of the app (#337).
 //! `SMAppService` login items are attributed to the app bundle itself and
 //! appear under "Open at Login" with the app's name and icon.
+//!
+//! macOS ties its login item record to the copy it registered. When that copy
+//! is gone and one with another signature runs from another place (1.0.0 was
+//! signed ad hoc), macOS refuses the new one, and it can't clear the record.
+//! Then the launch agent does the job instead.
 
 use tauri::AppHandle;
 use tauri_plugin_autostart::ManagerExt;
@@ -21,9 +26,14 @@ use tauri_plugin_autostart::ManagerExt;
 pub fn apply_autostart(app: &AppHandle, enabled: bool) {
     #[cfg(target_os = "macos")]
     if macos::login_item_api_available() {
-        macos::remove_plugin_launch_agent(app);
-        macos::set_login_item(enabled);
-        return;
+        if macos::set_login_item(enabled) {
+            macos::remove_plugin_launch_agent(app);
+            return;
+        }
+        if macos::launch_agent_is_current(app) {
+            return;
+        }
+        log::info!("Launching at login through a launch agent instead");
     }
 
     let manager = app.autolaunch();
@@ -60,37 +70,62 @@ mod macos {
     /// Register or unregister the app as a login item, skipping the call when
     /// the service is already in the requested state (unregistering a
     /// never-registered service returns an error on every launch otherwise).
-    pub fn set_login_item(enabled: bool) {
+    ///
+    /// Returns false when macOS refused the app itself, so the launch agent is
+    /// needed. A user who switched the item off in System Settings is obeyed.
+    pub fn set_login_item(enabled: bool) -> bool {
         let service = unsafe { SMAppService::mainAppService() };
         let status = unsafe { service.status() };
 
         if enabled {
             if status == SMAppServiceStatus::Enabled {
-                return;
+                return true;
             }
             match unsafe { service.registerAndReturnError() } {
                 Ok(()) => log::info!("Registered login item via SMAppService"),
-                // Fails in dev (no signed app bundle) and when the user has
-                // switched the item off in System Settings, which apps are
-                // not allowed to override.
-                Err(e) => log::warn!("Failed to register login item: {}", e),
+                Err(e) => {
+                    log::warn!("Failed to register login item: {}", e);
+                    // In dev there is no signed app bundle to register, and
+                    // the dev binary shouldn't start at login.
+                    let switched_off =
+                        unsafe { service.status() } == SMAppServiceStatus::RequiresApproval;
+                    return switched_off || cfg!(debug_assertions);
+                }
             }
         } else {
             if status == SMAppServiceStatus::NotRegistered || status == SMAppServiceStatus::NotFound
             {
-                return;
+                return true;
             }
             match unsafe { service.unregisterAndReturnError() } {
                 Ok(()) => log::info!("Unregistered login item via SMAppService"),
                 Err(e) => log::warn!("Failed to unregister login item: {}", e),
             }
         }
+        true
+    }
+
+    /// Whether the launch agent already starts this copy of the app. Writing
+    /// it again would make macOS announce a new background item every launch.
+    pub fn launch_agent_is_current(app: &AppHandle) -> bool {
+        let (Ok(home), Ok(exe)) = (app.path().home_dir(), std::env::current_exe()) else {
+            return false;
+        };
+        launch_agent_starts(
+            &plugin_launch_agent_path(&home, &app.package_info().name),
+            &exe,
+        )
+    }
+
+    fn launch_agent_starts(plist: &Path, exe: &Path) -> bool {
+        std::fs::read_to_string(plist)
+            .is_ok_and(|text| text.contains(&format!("<string>{}</string>", exe.display())))
     }
 
     /// Remove the launch agent plist that tauri-plugin-autostart (via the
-    /// auto-launch crate) wrote on older versions, so login doesn't start the
-    /// app twice after migrating to `SMAppService`. Runs on every launch;
-    /// missing file is the normal case.
+    /// auto-launch crate) wrote, on older versions or as the fallback, so
+    /// login doesn't start the app twice once `SMAppService` works. Runs on
+    /// every launch; missing file is the normal case.
     pub fn remove_plugin_launch_agent(app: &AppHandle) {
         let Ok(home) = app.path().home_dir() else {
             return;
@@ -144,6 +179,18 @@ mod macos {
 
             remove_launch_agent_file(&plist);
             assert!(!plist.exists());
+        }
+
+        #[test]
+        fn launch_agent_is_current_only_for_this_copy() {
+            let dir = tempfile::tempdir().unwrap();
+            let plist = dir.path().join("Bubblegum.plist");
+            let exe = Path::new("/Applications/Bubblegum.app/Contents/MacOS/Bubblegum");
+            assert!(!launch_agent_starts(&plist, exe));
+
+            std::fs::write(&plist, format!("<string>{}</string>", exe.display())).unwrap();
+            assert!(launch_agent_starts(&plist, exe));
+            assert!(!launch_agent_starts(&plist, Path::new("/tmp/Bubblegum")));
         }
 
         #[test]
