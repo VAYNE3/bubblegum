@@ -12,6 +12,8 @@ The interface is English only. Persian is only something the app hears and types
 | `app/src-tauri/crates/tinyasr/` | Persian engine used by the app. `tinyasr/` is an identical copy used by `bench/`: change both |
 | `app/src-tauri/resources/bubblegum/` | Bundled models (`fa.tzf`, `en-fa.tzf`) |
 | `app/src-tauri/src/notes/` | Notes: recording, storage, summaries, and the MCP server (`Bubblegum --mcp`) that Claude and ChatGPT use |
+| `app/src-tauri/src/translate.rs`, `translate/` | Persian to English with one more Space: the key, the prompts, and the translator that runs here (llama.cpp and one model, downloaded on request) |
+| `app/src/components/whats-new/` | What an update brought. A version with something to learn gets a guide in `WhatsNewModal.tsx` |
 | `app/src-tauri/src/updates.rs` | Automatic updates |
 | `release.sh` | Signs and packs a release |
 | `i18n/build.py`, `i18n/new.txt` | Generate the app's strings. Edit these, not the locale files, then run `python3 i18n/build.py` here |

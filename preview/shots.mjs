@@ -47,7 +47,7 @@ try {
     return page;
   };
   const app = async (theme) => {
-    const page = await open(`/?theme=${theme}&english`, theme, { width: 1180, height: 820 });
+    const page = await open(`/?theme=${theme}&english&ready&style=gen_z`, theme, { width: 1180, height: 820 });
     const shots = {};
     for (const name of ["Home", "Notes", "History", "Dictionary", "Smart Edit"]) {
       await page.locator(`.gum-rail button[aria-label="${name}"]`).click();
@@ -56,6 +56,10 @@ try {
       await page.waitForTimeout(700);
       shots[name] = uri(await page.screenshot());
     }
+    await page.locator('.gum-rail button[aria-label="Settings"]').click();
+    await page.getByRole("tab", { name: "Translate" }).click();
+    await page.waitForTimeout(500);
+    shots.Translate = uri(await page.screenshot());
     await page.close();
     return shots;
   };
@@ -106,6 +110,9 @@ try {
     frame("dictionary", 940, `
       <div class="at" style="left:110px;top:84px"><h2>Your words, your shortcuts</h2><p>Teach it names it should know. Say “my email” and get the whole address.</p></div>
       ${win(light.Dictionary, "left:210px;top:320px;width:1180px")}`),
+    frame("translate", 940, `
+      <div class="at" style="left:110px;top:84px"><h2>Say it in Persian, type it in English</h2><p>Press Space once more, and it's typed in your style.</p></div>
+      ${win(light.Translate, "left:210px;top:320px;width:1180px")}`),
     frame("notes", 940, `
       <div class="at" style="left:110px;top:84px"><h2>Notes that take themselves</h2><p>Every word of the meeting, written down on your own computer.</p></div>
       ${win(light.Notes, "left:210px;top:320px;width:1180px")}`),

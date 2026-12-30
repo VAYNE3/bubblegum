@@ -137,3 +137,55 @@ notes.connect.claudeCodeNote|Copy a command and run it once in a terminal.|یک 
 notes.connect.other|Other apps|برنامه‌های دیگر
 notes.connect.otherNote|Copy the settings for any app that supports MCP.|تنظیمات را برای هر برنامه‌ی سازگار با MCP کپی کن.
 notes.connect.copy|Copy|کپی
+sidebar.settings|Settings|تنظیمات
+settings.tabs.dictation|Dictation|دیکته
+settings.tabs.typing|Typing|تایپ
+settings.tabs.sound|Sound|صدا
+settings.tabs.app|App|برنامه
+errors.translateFailedTitle|Pasted Without Translating|بدون ترجمه نوشته شد
+errors.translateFailed|The translation didn't finish, so your words were pasted as you said them. Check Translate in Settings.|ترجمه تمام نشد، پس متن همان‌طور که گفتی نوشته شد. بخش ترجمه را در تنظیمات ببین.
+overlay.translating|Translating...|در حال ترجمه...
+errors.whatsNewTitle|New in Bubblegum|تازه در بابلگام
+settings.tabs.translate|Translate|ترجمه
+translate.toggle.title|Translate with Space|ترجمه با Space
+translate.toggle.description|While you dictate in Persian, press Space once more. It's typed in English.|وقتی فارسی دیکته می‌کنی یک بار دیگر Space بزن تا انگلیسی نوشته شود.
+translate.style.title|Your style|سبک تو
+translate.style.gen_z|Gen Z|نسل زد
+translate.style.casual|Casual|خودمونی
+translate.style.friendly|Friendly|دوستانه
+translate.style.professional|Professional|رسمی
+translate.style.direct|Short|کوتاه
+translate.sample.gen_z|ngl i'm so cooked today, can we move the meeting to 5 tmrw?|ngl i'm so cooked today, can we move the meeting to 5 tmrw?
+translate.sample.casual|Hey, I'm pretty wiped today. Can we push the meeting to 5 tomorrow?|Hey, I'm pretty wiped today. Can we push the meeting to 5 tomorrow?
+translate.sample.friendly|Hi! I'm really tired today. Would it be okay to move our meeting to 5 tomorrow?|Hi! I'm really tired today. Would it be okay to move our meeting to 5 tomorrow?
+translate.sample.professional|Hi, I'm not feeling my best today. Could we move the meeting to 5 tomorrow?|Hi, I'm not feeling my best today. Could we move the meeting to 5 tomorrow?
+translate.sample.direct|I'm tired today. Can we meet at 5 tomorrow instead?|I'm tired today. Can we meet at 5 tomorrow instead?
+translate.engine.title|Translator|مترجم
+translate.engine.where|Translate with|ترجمه با
+translate.engine.local|This computer|همین کامپیوتر
+translate.engine.online|Online service|سرویس آنلاین
+translate.engine.localNote|Free and private. Works without internet.|رایگان و خصوصی. بدون اینترنت کار می‌کند.
+translate.engine.onlineNote|Your words are sent to {{service}}.|متنت به {{service}} فرستاده می‌شود.
+translate.engine.yourService|the service you set up|سرویسی که تنظیم کرده‌ای
+translate.engine.noService|Pick a service and add its key in Smart Edit first. Apple Intelligence can't translate Persian.|اول در «ویرایش هوشمند» یک سرویس انتخاب کن و کلیدش را بگذار. Apple Intelligence فارسی ترجمه نمی‌کند.
+translate.local.title|Translator for this computer|مترجم این کامپیوتر
+translate.local.missing|One download of {{size}} GB, then it works offline.|یک دانلود {{size}} گیگابایتی، بعدش بدون اینترنت.
+translate.local.downloading|Downloading: {{percent}}%. You can keep using Bubblegum.|در حال دانلود: {{percent}}٪. می‌توانی به کارت برسی.
+translate.local.ready|Ready. It uses {{size}} GB.|آماده است. {{size}} گیگابایت جا می‌گیرد.
+translate.local.failed|The download stopped. Try again and it goes on from there.|دانلود قطع شد. دوباره بزن تا از همان‌جا ادامه دهد.
+translate.local.unsupported|It needs a Mac with an Apple chip or a 64-bit Windows PC. You can use an online service instead.|مک با تراشه‌ی اپل یا ویندوز ۶۴ بیتی لازم دارد. می‌توانی از سرویس آنلاین استفاده کنی.
+translate.local.get|Download|دانلود
+translate.local.retry|Try again|دوباره
+translate.local.pause|Pause|توقف
+translate.local.remove|Remove|حذف
+translate.guide.talk|Talk in Persian, as always.|مثل همیشه فارسی حرف بزن.
+translate.guide.space|When you're done, press Space once more.|آخرش یک بار دیگر Space بزن.
+translate.guide.read|It's typed in English, in your style.|انگلیسی و به سبک تو نوشته می‌شود.
+translate.guide.result|see you tmrw!|see you tmrw!
+onboarding.translate.title|Say it in Persian, send it in English|فارسی بگو، انگلیسی بفرست
+onboarding.translate.subtitle|Finish a dictation with one more <key></key> and it's typed in English, in your style.|دیکته را با یک <key></key> دیگر تمام کن تا انگلیسی و به سبک تو نوشته شود.
+onboarding.translate.hint|You can change this later in Settings.|بعدا در تنظیمات عوض می‌شود.
+whatsNew.done|Got it|فهمیدم
+overlay.space|Space|Space
+overlay.spaceTranslates|English|انگلیسی
+errors.whatsNewOpen|Click here to see how it works.|برای دیدن روش کار اینجا کلیک کن.

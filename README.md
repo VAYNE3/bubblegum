@@ -18,6 +18,7 @@ Say it, don't type it. Hold a shortcut, talk, and your words appear where your c
 - **Two languages, one small engine.** Persian and English live in the same built-in engine, under 75 MB in all. Mix them in one sentence; there is no switch to press.
 - **Dictate anywhere.** If you can type there, you can talk there.
 - **Notes for your meetings.** It writes down you and the call, then sums it up.
+- **Say it in Persian, type it in English.** One more press of Space translates it, in the style you pick.
 - **Edit by voice.** Select text and say what to change.
 - **Private.** Your voice is turned into text on your computer. It is never uploaded.
 - **Light.** Live Persian dictation uses about half of one processor core on an Apple Silicon Mac, and only while you talk.
@@ -31,6 +32,16 @@ Want even more accurate English? A larger model (697 MB) is one click away, and 
 ![A small panel showing live Persian and English text](docs/screens/live.jpg)
 
 Hold the shortcut and talk, or tap it to go hands-free. It is <kbd>Option</kbd> <kbd>Space</kbd> on a Mac and <kbd>Ctrl</kbd> <kbd>Space</kbd> on Windows, and you can change it.
+
+## Say it in Persian, type it in English
+
+![The translation settings, with one sentence in five styles](docs/screens/translate.jpg)
+
+Dictate in Persian and press <kbd>Space</kbd> once more when you're done. It is typed in English that sounds like you wrote it: Gen Z, Casual, Friendly, Professional or Short.
+
+- **Holding the shortcut?** Let go of Space only, then press it again. **Hands-free?** Just press Space.
+- **It can stay on your computer.** The translator is a single 2.2 GB download and then works offline. It needs an Apple Silicon Mac or a 64-bit Windows PC, and about 3 GB of free memory while it works.
+- **Or use an online service** with your own key. Then the text is sent to that service, never your voice.
 
 ## Notes for your meetings
 
@@ -91,7 +102,7 @@ The Windows version is new. Every build is installed and made to transcribe a se
 
 ## Updates
 
-Bubblegum looks for a new version every few hours, downloads it in the background and installs it when you aren't using it. To check yourself or turn this off, go to **General > Updates**.
+Bubblegum looks for a new version every few hours, downloads it in the background and installs it when you aren't using it. To check yourself or turn this off, go to **Settings > App**.
 
 Version 1.0.0 can't do this yet, so moving from it takes one last download. On a Mac you also have to allow Accessibility once more after that: remove the old Bubblegum from the list and add the new one.
 

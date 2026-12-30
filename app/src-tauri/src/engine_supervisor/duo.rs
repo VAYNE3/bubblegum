@@ -4,12 +4,14 @@
 //! transcribe.cpp when it has been downloaded, else on tinyasr's small
 //! English/Persian model. In Auto, that small model reads the first moments
 //! of speech both ways and the reading it's surer of picks the language; until it has, the Persian text is what
-//! the preview shows. Each engine is loaded the first time it's needed, so
+//! the preview shows. It goes on listening after that: someone who changes language, or was
+//! heard wrong at first, gets the other engine from there on. Each engine is loaded the first time it's needed, so
 //! someone who only speaks one language never pays memory for the other.
 
 use super::protocol::{write_message, LoadedInfo, Request, Response};
 use log::{info, warn};
 use std::io::{self, Write};
+use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Receiver};
 use std::time::{Duration, Instant};
@@ -38,6 +40,15 @@ const CHECKS: [(f32, f32, f32); 4] = [
     (3.2, 0.0, -0.10),
     (5.0, -0.10, -0.10),
 ];
+/// In Auto the language is looked at again after every stretch of speech: at
+/// least this long and then a pause, or the longest.
+const STRETCH: std::ops::RangeInclusive<usize> = 3 * RATE..=6 * RATE;
+/// The lead that changes the language in the middle of a dictation. Over 1,200
+/// stretches (bench/src/bin/stretch.rs) none was on the wrong side of it.
+const TURN: f32 = 0.12;
+/// The same at the end, for a last stretch that may be short.
+const LAST_TURN: f32 = 0.5;
+const MIN_TURN_PIECES: usize = 6;
 /// Fewer recognized pieces than this say nothing about the language yet.
 const MIN_PIECES: usize = 3;
 
@@ -220,21 +231,55 @@ impl Duo {
 
     /// Transcribes a whole recording.
     pub fn run(&mut self, pcm: &[f32], options: &RunOptions) -> Result<Transcript, String> {
-        let lang = Lang::of(options)
-            .or_else(|| {
-                let head = speech_head(&self.detector, pcm)?;
-                let lead = english_lead(self.tiny(Lang::En).ok()?, head, 1)?;
-                Some(verdict(head.len(), lead))
-            })
-            .unwrap_or(Lang::Fa);
-        // No live text is waiting on this, so give the best model the time.
-        let text = self.run_in(lang, pcm, &options.vocabulary, Duration::from_secs(30))?;
+        let parts = match Lang::of(options) {
+            Some(lang) => vec![(lang, 0..pcm.len())],
+            None => self.languages(pcm),
+        };
+        let mut text = String::new();
+        let mut spoken = Spoken::default();
+        for (lang, range) in parts {
+            spoken.add(lang, range.len());
+            // No live text is waiting on this, so give the best model the time.
+            let part =
+                self.run_in(lang, &pcm[range], &options.vocabulary, Duration::from_secs(30))?;
+            append_part(&mut text, &part);
+        }
+        let lang = spoken.most();
         Ok(Transcript {
             raw_text: text.clone(),
             text,
             language: Some(lang.code().into()),
             ..Default::default()
         })
+    }
+
+    /// Which language is spoken where in a whole recording.
+    fn languages(&mut self, pcm: &[f32]) -> Vec<(Lang, Range<usize>)> {
+        let Ok(models) = self.tiny(Lang::En).map(|_| ()).and_then(|()| {
+            self.small_en.as_ref().ok_or_else(String::new)
+        }) else {
+            return vec![(Lang::Fa, 0..pcm.len())];
+        };
+        let first = speech_head(&self.detector, pcm)
+            .and_then(|head| Some(verdict(head.len(), english_lead(models, head, 1)?)))
+            .unwrap_or(Lang::Fa);
+        let mut parts = vec![(first, 0..0)];
+        let mut from = 0;
+        while from < pcm.len() {
+            let rest = &pcm[from..];
+            let length = (*STRETCH.start()..rest.len())
+                .step_by(RATE / 8)
+                .find(|&n| stretch_ends(&rest[..n]))
+                .unwrap_or(rest.len());
+            let (now, part) = parts.last_mut().expect("starts with one");
+            match turn(models, *now, &rest[..length], length == rest.len()) {
+                Some(lang) => parts.push((lang, from..from + length)),
+                None => part.end = from + length,
+            }
+            from += length;
+        }
+        parts.retain(|(_, range)| !range.is_empty());
+        parts
     }
 
     fn run_parakeet(&mut self, pcm: &[f32], patience: Duration) -> Option<String> {
@@ -294,32 +339,40 @@ impl Duo {
         }
         loop {
             // Each engine is borrowed by its session, so one at a time.
-            let step = match live.engine {
-                Lang::En if self.parakeet(Duration::ZERO).is_some() => {
-                    let session = self.parakeet(Duration::ZERO).expect("checked above");
-                    serve_parakeet(session, &mut live, &mut next, output)?
+            let gpu_english = live.engine == Lang::En && self.parakeet(Duration::ZERO).is_some();
+            if !gpu_english {
+                self.tiny(live.engine).map_err(io::Error::other)?;
+            }
+            let judge = self.small_en.as_ref().map(|models| Judge {
+                models,
+                voice: &self.detector,
+            });
+            let step = match (live.engine, &mut self.english) {
+                (Lang::En, English::Ready(p)) => {
+                    serve_parakeet(&mut p.session, judge, &mut live, &mut next, output)?
                 }
-                lang => {
-                    self.tiny(lang).map_err(io::Error::other)?;
+                (lang, _) => {
                     let models = match lang {
                         Lang::Fa => self.fa.as_ref(),
                         Lang::En => self.small_en.as_ref(),
                     };
-                    serve_tiny(
-                        models.expect("just loaded"),
-                        self.small_en.as_ref().map(|models| Judge {
-                            models,
-                            voice: &self.detector,
-                        }),
-                        &mut live,
-                        &mut next,
-                        output,
-                    )?
+                    let models = models.expect("just loaded");
+                    serve_tiny(models, judge, &mut live, &mut next, output)?
                 }
             };
             match step {
                 Step::Done => return Ok(()),
-                Step::Switch(lang) => live.engine = lang,
+                Step::Switch(lang) => live.start(lang),
+                Step::Turn(lang, text) => {
+                    let said = live.stretch_at - live.from;
+                    let better = match live.engine {
+                        Lang::En if (RATE..=live.english.len()).contains(&said) => {
+                            self.run_parakeet(&live.english[..said], Duration::ZERO)
+                        }
+                        _ => None,
+                    };
+                    live.turn_to(lang, &better.unwrap_or(text));
+                }
                 Step::Finish(text) => {
                     let better = match live.engine {
                         Lang::En if !live.english.is_empty() => {
@@ -338,14 +391,26 @@ impl Duo {
 /// One dictation, across a change of engine.
 struct Live {
     engine: Lang,
+    /// Nobody chose a language, so it may change.
+    auto: bool,
     decided: bool,
+    /// The text of the engines before this one, and how long each was used.
+    earlier: String,
+    spoken: Spoken,
+    /// The sample this engine began at.
+    from: usize,
+    /// What was said since the language was last looked at, from which sample,
+    /// and this engine's text by then.
+    stretch: Vec<f32>,
+    stretch_at: usize,
+    stretch_text: String,
     check: usize,
     /// Not before this many samples: looking for speech costs a little.
     ask_at: usize,
     /// All audio until the language is decided, to replay it to the engine
     /// that turns out to be the right one.
     heard: Vec<f32>,
-    /// An English dictation so far, while it's short enough for a full pass.
+    /// What the English engine heard, while it's short enough for a full pass.
     english: Vec<f32>,
     samples: usize,
     words: Vec<String>,
@@ -357,7 +422,10 @@ struct Live {
 
 enum Step {
     Done,
+    /// The language of the dictation so far, now that it's known.
     Switch(Lang),
+    /// The language changed; this is the text before that.
+    Turn(Lang, String),
     /// The recording ended with this text; it still has to be answered.
     Finish(String),
 }
@@ -366,7 +434,14 @@ impl Live {
     fn new(lang: Option<Lang>, words: Vec<String>) -> Self {
         Self {
             engine: lang.unwrap_or(Lang::Fa),
+            auto: lang.is_none(),
             decided: lang.is_some(),
+            earlier: String::new(),
+            spoken: Spoken::default(),
+            from: 0,
+            stretch: Vec::new(),
+            stretch_at: 0,
+            stretch_text: String::new(),
             check: 0,
             ask_at: 0,
             heard: Vec::new(),
@@ -390,18 +465,57 @@ impl Live {
             self.heard.extend_from_slice(pcm);
         } else if self.engine == Lang::En {
             // Past the limit it's dropped, and stays dropped.
-            if self.samples <= FULL_PASS {
+            if self.samples - self.from <= FULL_PASS {
                 self.english.extend_from_slice(pcm);
             } else {
                 self.english = Vec::new();
             }
         }
+        if self.auto && self.decided {
+            self.stretch.extend_from_slice(pcm);
+        }
+    }
+
+    /// Goes on with the engine that turned out to be the right one from the
+    /// beginning.
+    fn start(&mut self, lang: Lang) {
+        self.engine = lang;
+        self.stretch_at = self.samples;
+    }
+
+    /// Goes on in another language from where the last stretch began; `text`
+    /// is what was said in this one.
+    fn turn_to(&mut self, lang: Lang, text: &str) {
+        append_part(&mut self.earlier, text);
+        self.spoken.add(self.engine, self.stretch_at - self.from);
+        info!("Now {} from {:.1}s", lang.code(), self.stretch_at as f32 / RATE as f32);
+        self.engine = lang;
+        self.from = self.stretch_at;
+        self.english = Vec::new();
+        self.heard = std::mem::take(&mut self.stretch);
+        self.stretch_at = self.samples;
+        self.stretch_text = String::new();
+    }
+
+    /// The language to change to, if a stretch of speech just ended and was in
+    /// the other one. `text`: what this engine has written so far.
+    fn turns(&mut self, judge: Option<Judge>, text: &str, last: bool) -> Option<Lang> {
+        if !(last || stretch_ends(&self.stretch)) {
+            return None;
+        }
+        if let Some(lang) = turn(judge?.models, self.engine, &self.stretch, last) {
+            return Some(lang);
+        }
+        self.stretch.clear();
+        self.stretch_at = self.samples;
+        self.stretch_text = text.to_string();
+        None
     }
 
     /// The audio to replay into the engine about to start.
     fn replay(&mut self) -> Vec<f32> {
         let audio = std::mem::take(&mut self.heard);
-        if self.engine == Lang::En && self.decided && self.samples <= FULL_PASS {
+        if self.engine == Lang::En && self.decided && self.samples - self.from <= FULL_PASS {
             self.english = audio.clone();
         }
         audio
@@ -447,6 +561,7 @@ impl Live {
             self.seconds()
         );
         self.decided = true;
+        self.stretch_at = self.samples;
         if lang == self.engine {
             self.heard = Vec::new();
             return None;
@@ -479,19 +594,88 @@ impl Live {
     }
 
     fn fed(&mut self, committed: String, tentative: String) -> Response {
+        let (committed, tentative) = if committed.is_empty() {
+            let gap = if self.earlier.is_empty() || tentative.is_empty() { "" } else { " " };
+            (self.earlier.clone(), format!("{gap}{}", tentative.trim_start()))
+        } else {
+            let mut whole = self.earlier.clone();
+            append_part(&mut whole, &committed);
+            (whole, tentative)
+        };
         let update = self.update(committed, tentative, false);
         let text = update.result_changed.then(|| self.shown.clone());
         Response::Fed { update, text }
     }
 
     fn finalized(&mut self, text: String) -> Response {
-        let update = self.update(text, String::new(), true);
+        self.spoken.add(self.engine, self.samples - self.from);
+        let mut whole = std::mem::take(&mut self.earlier);
+        append_part(&mut whole, &text);
+        let update = self.update(whole, String::new(), true);
         Response::Finalized {
             update,
             text: self.shown.clone(),
-            language: Some(self.engine.code().into()),
+            language: Some(self.spoken.most().code().into()),
         }
     }
+}
+
+/// How much was said in each language, in samples.
+#[derive(Default)]
+struct Spoken {
+    fa: usize,
+    en: usize,
+}
+
+impl Spoken {
+    fn add(&mut self, lang: Lang, samples: usize) {
+        match lang {
+            Lang::Fa => self.fa += samples,
+            Lang::En => self.en += samples,
+        }
+    }
+
+    fn most(&self) -> Lang {
+        if self.en > self.fa {
+            Lang::En
+        } else {
+            Lang::Fa
+        }
+    }
+}
+
+/// Whether `audio` is a stretch to look at: long enough and ending in a pause,
+/// or as long as one gets.
+fn stretch_ends(audio: &[f32]) -> bool {
+    let power = |x: &[f32]| x.iter().map(|v| v * v).sum::<f32>() / x.len().max(1) as f32;
+    audio.len() >= *STRETCH.end()
+        || (audio.len() >= *STRETCH.start()
+            && power(&audio[audio.len() - RATE / 5..]) < 0.05 * power(audio))
+}
+
+/// The other language, if `stretch` is clearly in it. `last`: the recording
+/// ends with it, so it can be short.
+fn turn(models: &Models, now: Lang, stretch: &[f32], last: bool) -> Option<Lang> {
+    if stretch.len() < 3 * RATE / 2 {
+        return None;
+    }
+    let short = last && stretch.len() < *STRETCH.start();
+    let line = if short { LAST_TURN } else { TURN };
+    let lead = english_lead(models, stretch, MIN_TURN_PIECES)?;
+    match now {
+        Lang::Fa if lead > line => Some(Lang::En),
+        Lang::En if lead < -line => Some(Lang::Fa),
+        _ => None,
+    }
+}
+
+/// Appends what was said in another language.
+fn append_part(text: &mut String, part: &str) {
+    let part = part.trim();
+    if !text.is_empty() && !part.is_empty() {
+        text.push(' ');
+    }
+    text.push_str(part);
 }
 
 /// What tells Persian from English.
@@ -570,6 +754,7 @@ fn append(text: &mut String, words: &[Word]) {
 #[derive(Default)]
 struct TinyText {
     committed: String,
+    words: Vec<Word>,
     pending: Vec<Word>,
 }
 
@@ -577,10 +762,14 @@ impl TinyText {
     fn apply(&mut self, events: Vec<Event>) {
         for event in events {
             match event {
-                Event::Commit(words) => append(&mut self.committed, &words),
+                Event::Commit(words) => {
+                    append(&mut self.committed, &words);
+                    self.words.extend(words);
+                }
                 Event::Replace(words) => {
                     self.committed.clear();
                     append(&mut self.committed, &words);
+                    self.words = words;
                 }
                 Event::Partial { mut open, tail } => {
                     open.extend(tail);
@@ -589,6 +778,15 @@ impl TinyText {
                 Event::Eou { .. } => {}
             }
         }
+    }
+
+    /// The words said before `seconds`.
+    fn before(&self, seconds: f32) -> String {
+        let words = self.words.iter().chain(&self.pending);
+        let said: Vec<Word> = words.filter(|w| w.start < seconds).cloned().collect();
+        let mut text = String::new();
+        append(&mut text, &said);
+        text
     }
 
     /// What follows the committed text, with the space between them.
@@ -627,6 +825,7 @@ fn serve_tiny(
         TinySession::new(models, live.engine.code(), options).map_err(io::Error::other)?;
     session.set_context_phrases(&phrases(&live.words), 0.0);
     let mut text = TinyText::default();
+    let turn_at = |live: &Live| (live.stretch_at - live.from) as f32 / RATE as f32;
     let replay = live.replay();
     if !replay.is_empty() {
         text.apply(session.push(&replay));
@@ -646,6 +845,11 @@ fn serve_tiny(
                     live.waiting = Some(Request::Feed);
                     return Ok(Step::Switch(lang));
                 }
+                if let Some(lang) = live.turns(judge, "", false) {
+                    live.waiting = Some(Request::Feed);
+                    text.apply(session.finish());
+                    return Ok(Step::Turn(lang, text.before(turn_at(live))));
+                }
                 text.apply(session.push(&pcm));
                 (live.fed(text.committed.clone(), text.tentative()), false)
             }
@@ -654,7 +858,12 @@ fn serve_tiny(
                     live.waiting = Some(request);
                     return Ok(Step::Switch(lang));
                 }
+                let turned = live.turns(judge, "", true);
                 text.apply(session.finish());
+                if let Some(lang) = turned {
+                    live.waiting = Some(request);
+                    return Ok(Step::Turn(lang, text.before(turn_at(live))));
+                }
                 let tail = text.tentative();
                 return Ok(Step::Finish(text.committed + &tail));
             }
@@ -670,6 +879,7 @@ fn serve_tiny(
 
 fn serve_parakeet(
     session: &mut Session,
+    judge: Option<Judge>,
     live: &mut Live,
     next: &mut impl FnMut() -> Option<(Request, Vec<f32>)>,
     output: &mut impl Write,
@@ -697,6 +907,16 @@ fn serve_parakeet(
                 None => return Ok(Step::Done),
             },
         };
+        let last = matches!(request, Request::Finalize { .. });
+        if last || matches!(request, Request::Feed) {
+            let text = stream.text();
+            let text = text.committed + &text.tentative;
+            if let Some(lang) = live.turns(judge, &text, last) {
+                live.waiting = Some(request);
+                let said = closed(std::mem::take(&mut live.stretch_text));
+                return Ok(Step::Turn(lang, said));
+            }
+        }
         let (response, done) = match request {
             Request::Feed => match stream.feed(&pcm) {
                 Ok(_) => {
@@ -766,6 +986,43 @@ mod tests {
         }
         assert_eq!(verdict(5 * RATE, 0.3), Lang::En);
         assert_eq!(verdict(5 * RATE, -0.5), Lang::Fa);
+    }
+
+    #[test]
+    fn a_change_of_language_keeps_what_was_said_before() {
+        let mut live = Live::new(None, Vec::new());
+        live.decided = true;
+        live.start(Lang::En);
+        live.hear(&vec![0.1; 4 * RATE]);
+        live.stretch_at = 3 * RATE;
+        live.stretch.drain(..3 * RATE);
+        live.turn_to(Lang::Fa, "Hello.");
+        assert_eq!((live.from, live.replay().len()), (3 * RATE, RATE));
+        live.fed(String::new(), "سلام".into());
+        assert_eq!(live.shown.full, "Hello. سلام");
+        live.fed("سلام".into(), " خوبی".into());
+        assert_eq!(live.shown.full, "Hello. سلام خوبی");
+        live.hear(&vec![0.1; 9 * RATE]);
+        live.finalized("سلام خوبی؟".into());
+        assert_eq!(live.shown.full, "Hello. سلام خوبی؟");
+        assert_eq!(live.spoken.most(), Lang::Fa);
+    }
+
+    #[test]
+    fn a_stretch_ends_at_a_pause_or_at_its_longest() {
+        let talk = |seconds: usize| vec![0.1; seconds * RATE];
+        assert!(!stretch_ends(&talk(4)));
+        assert!(stretch_ends(&talk(6)));
+        assert!(stretch_ends(&[talk(4), vec![0.0; RATE / 4]].concat()));
+        assert!(!stretch_ends(&[talk(2), vec![0.0; RATE / 4]].concat()));
+    }
+
+    #[test]
+    fn words_after_a_change_are_dropped() {
+        let at = |text: &str, start: f32| Word { start, ..word(text, false) };
+        let mut text = TinyText::default();
+        text.apply(vec![Event::Commit(vec![at("یک", 0.2), at("دو", 1.0), at("three", 3.1)])]);
+        assert_eq!(text.before(3.0), "یک دو");
     }
 
     #[test]

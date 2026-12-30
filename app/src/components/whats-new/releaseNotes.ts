@@ -135,3 +135,7 @@ export const findLatestReleaseNote = (): ReleaseNote | null => {
 
   return candidate;
 };
+
+/** What a note is about, in a line: its first heading. */
+export const headline = (note: ReleaseNote): string =>
+  note.markdown.match(/^#\s+(.+)$/m)?.[1].trim() ?? note.version;

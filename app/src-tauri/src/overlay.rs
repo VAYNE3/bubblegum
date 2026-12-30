@@ -1,5 +1,5 @@
 use crate::input;
-use crate::notices::Notice;
+use crate::notices::{Notice, NoticeLevel};
 use crate::settings;
 use crate::settings::{OverlayPosition, OverlayStyle};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -60,6 +60,8 @@ const LIVE_NOTICE_STATE: &str = "live_notice";
 
 /// How long a notice holds before the overlay fades it.
 const NOTICE_HOLD: Duration = Duration::from_secs(4);
+/// News is an invitation, so it waits longer for a click.
+const NEWS_HOLD: Duration = Duration::from_secs(12);
 
 fn is_live_state(state: &str) -> bool {
     state == "streaming" || state == LIVE_NOTICE_STATE
@@ -683,6 +685,10 @@ pub fn show_overlay_notice(app_handle: &AppHandle, notice: &Notice) {
     let state = notice_state(OVERLAY_SESSION_LIVE.load(Ordering::SeqCst));
     let handle = app_handle.clone();
     let notice = notice.clone();
+    let hold = match notice.level {
+        NoticeLevel::Info => NEWS_HOLD,
+        NoticeLevel::Warning | NoticeLevel::Error => NOTICE_HOLD,
+    };
     // On the main thread for the same reason as show_overlay_state.
     let _ = app_handle.run_on_main_thread(move || {
         let _ = handle.emit_to("recording_overlay", "overlay-notice", notice);
@@ -691,7 +697,7 @@ pub fn show_overlay_notice(app_handle: &AppHandle, notice: &Notice) {
         let generation = OVERLAY_SHOW_GENERATION.load(Ordering::SeqCst);
         OVERLAY_NOTICE_GENERATION.store(generation, Ordering::SeqCst);
         std::thread::spawn(move || {
-            std::thread::sleep(NOTICE_HOLD);
+            std::thread::sleep(hold);
             if OVERLAY_SHOW_GENERATION.load(Ordering::SeqCst) == generation {
                 hide_recording_overlay(&handle);
             }

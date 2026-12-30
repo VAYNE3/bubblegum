@@ -40,6 +40,11 @@ fn main() {
         std::process::exit(handy_app_lib::engine_supervisor::run_worker());
     }
 
+    // Keeps the translator's server from outliving the app.
+    if handy_app_lib::translate::local::is_guard_invocation() {
+        std::process::exit(handy_app_lib::translate::local::run_guard());
+    }
+
     let cli_args = CliArgs::parse();
     handy_app_lib::run(cli_args)
 }

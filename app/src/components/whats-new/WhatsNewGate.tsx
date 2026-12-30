@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { getVersion } from "@tauri-apps/api/app";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { commands, events } from "@/bindings";
 import { useSettings } from "../../hooks/useSettings";
-import { findReleaseNoteToShow } from "./releaseNotes";
+import { findReleaseNoteToShow, headline } from "./releaseNotes";
 import type { ReleaseNote } from "./releaseNotes";
 import { WhatsNewModal } from "./WhatsNewModal";
 
@@ -57,6 +59,25 @@ export const WhatsNewGate: React.FC = () => {
     settings?.show_whats_new_on_update,
     settings?.whats_new_last_seen_version,
   ]);
+
+  // The app updates itself out of sight, so its window may stay closed for
+  // days. Then the news comes up once, after the next dictation; a click
+  // opens the window, where this is waiting.
+  useEffect(() => {
+    if (!note || !isOpen) return;
+    let told = false;
+    const unlisten = events.transcriptionCompleteEvent.listen(({ payload }) => {
+      if (told || payload.outcome !== "typed") return;
+      setTimeout(async () => {
+        if (told || (await getCurrentWindow().isVisible())) return;
+        told = await commands.announceNews(headline(note));
+      }, 900);
+    });
+    return () => {
+      told = true;
+      void unlisten.then((stop) => stop());
+    };
+  }, [note, isOpen]);
 
   const dismiss = () => {
     if (!note) return;

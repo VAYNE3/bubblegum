@@ -24,7 +24,8 @@
     "about": "About",
     "home": "Home",
     "dictionary": "Dictionary",
-    "notes": "Notes"
+    "notes": "Notes",
+    "settings": "Settings"
   },
   "onboarding": {
     "customModelDescription": "Not officially supported",
@@ -223,6 +224,11 @@
     "linux": {
       "tryIt": "Not working? <guide>Linux setup guide</guide>",
       "done": "Not working in other apps? <guide>Linux setup guide</guide>"
+    },
+    "translate": {
+      "title": "Say it in Persian, send it in English",
+      "subtitle": "Finish a dictation with one more <key></key> and it's typed in English, in your style.",
+      "hint": "You can change this later in Settings."
     }
   },
   "modelTable": {
@@ -919,6 +925,13 @@
           "details": "Persian speech is recognized by tinyasr, by dkaraush, under GPL-3.0. English by NVIDIA's Parakeet."
         }
       }
+    },
+    "tabs": {
+      "dictation": "Dictation",
+      "typing": "Typing",
+      "sound": "Sound",
+      "app": "App",
+      "translate": "Translate"
     }
   },
   "footer": {
@@ -937,7 +950,8 @@
     "portableUpdateBrowseButton": "Open GitHub Releases"
   },
   "whatsNew": {
-    "title": "New in Bubblegum v{{version}}"
+    "title": "New in Bubblegum v{{version}}",
+    "done": "Got it"
   },
   "common": {
     "playbackPosition": "Playback position",
@@ -981,7 +995,11 @@
     "transcriptionFailedTitle": "Transcription Failed",
     "editFailedTitle": "Couldn't Edit the Text",
     "editFailed": "Your text is unchanged. Check the service in Smart Edit, then try again.",
-    "noteRecordingFailedTitle": "Note Recording Failed"
+    "noteRecordingFailedTitle": "Note Recording Failed",
+    "translateFailedTitle": "Pasted Without Translating",
+    "translateFailed": "The translation didn't finish, so your words were pasted as you said them. Check Translate in Settings.",
+    "whatsNewTitle": "New in Bubblegum",
+    "whatsNewOpen": "Click here to see how it works."
   },
   "notices": {
     "errorOne": "{{n}} error",
@@ -1006,7 +1024,10 @@
   "overlay": {
     "transcribing": "Transcribing...",
     "processing": "Processing...",
-    "loadingModel": "Loading model..."
+    "loadingModel": "Loading model...",
+    "translating": "Translating...",
+    "space": "Space",
+    "spaceTranslates": "English"
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} may be blocking 1 shortcut",
@@ -1171,6 +1192,55 @@
       "other": "Other apps",
       "otherNote": "Copy the settings for any app that supports MCP.",
       "copy": "Copy"
+    }
+  },
+  "translate": {
+    "toggle": {
+      "title": "Translate with Space",
+      "description": "While you dictate in Persian, press Space once more. It's typed in English."
+    },
+    "style": {
+      "title": "Your style",
+      "gen_z": "Gen Z",
+      "casual": "Casual",
+      "friendly": "Friendly",
+      "professional": "Professional",
+      "direct": "Short"
+    },
+    "sample": {
+      "gen_z": "ngl i'm so cooked today, can we move the meeting to 5 tmrw?",
+      "casual": "Hey, I'm pretty wiped today. Can we push the meeting to 5 tomorrow?",
+      "friendly": "Hi! I'm really tired today. Would it be okay to move our meeting to 5 tomorrow?",
+      "professional": "Hi, I'm not feeling my best today. Could we move the meeting to 5 tomorrow?",
+      "direct": "I'm tired today. Can we meet at 5 tomorrow instead?"
+    },
+    "engine": {
+      "title": "Translator",
+      "where": "Translate with",
+      "local": "This computer",
+      "online": "Online service",
+      "localNote": "Free and private. Works without internet.",
+      "onlineNote": "Your words are sent to {{service}}.",
+      "yourService": "the service you set up",
+      "noService": "Pick a service and add its key in Smart Edit first. Apple Intelligence can't translate Persian."
+    },
+    "local": {
+      "title": "Translator for this computer",
+      "missing": "One download of {{size}} GB, then it works offline.",
+      "downloading": "Downloading: {{percent}}%. You can keep using Bubblegum.",
+      "ready": "Ready. It uses {{size}} GB.",
+      "failed": "The download stopped. Try again and it goes on from there.",
+      "unsupported": "It needs a Mac with an Apple chip or a 64-bit Windows PC. You can use an online service instead.",
+      "get": "Download",
+      "retry": "Try again",
+      "pause": "Pause",
+      "remove": "Remove"
+    },
+    "guide": {
+      "talk": "Talk in Persian, as always.",
+      "space": "When you're done, press Space once more.",
+      "read": "It's typed in English, in your style.",
+      "result": "see you tmrw!"
     }
   }
 }

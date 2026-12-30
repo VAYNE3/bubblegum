@@ -133,6 +133,45 @@ fn reconcile_cancel_shortcut(app: &AppHandle) {
     }
 }
 
+/// Whether a dictation runs that Space alone would translate.
+static TRANSLATE_REQUESTED: AtomicBool = AtomicBool::new(false);
+static TRANSLATE_REGISTERED: std::sync::Mutex<bool> = std::sync::Mutex::new(false);
+
+/// Takes or gives back the bare Space key. Works like the cancel shortcut:
+/// off the calling thread, each pass applying the latest request.
+pub fn set_translate_shortcut(app: &AppHandle, wanted: bool) {
+    // Changing shortcuts while running is unreliable on Linux.
+    if cfg!(target_os = "linux") || TRANSLATE_REQUESTED.swap(wanted, Ordering::SeqCst) == wanted {
+        return;
+    }
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        let mut registered = TRANSLATE_REGISTERED
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        let wanted = TRANSLATE_REQUESTED.load(Ordering::SeqCst);
+        if wanted == *registered {
+            return;
+        }
+        let space = ShortcutBinding {
+            id: crate::translate::BINDING.into(),
+            name: String::new(),
+            description: String::new(),
+            default_binding: "space".into(),
+            current_binding: "space".into(),
+        };
+        let done = if wanted {
+            register_shortcut(&app, space)
+        } else {
+            unregister_shortcut(&app, space)
+        };
+        match done {
+            Ok(()) => *registered = wanted,
+            Err(e) => error!("Failed to change the translate shortcut: {e}"),
+        }
+    });
+}
+
 /// Register a shortcut using the appropriate implementation
 pub fn register_shortcut(app: &AppHandle, binding: ShortcutBinding) -> Result<(), String> {
     let settings = get_settings(app);

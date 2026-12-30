@@ -41,6 +41,9 @@ const HEARD: usize = 10;
 const SURE: f64 = 1.5;
 /// Re-decoded length that forces a cut at the longest pause.
 pub(crate) const CAP: i64 = 20 * SR;
+/// The longest a re-decode is put off (s of audio), however slow the device: the open region grows meanwhile, and a
+/// longer one takes longer still, until the model is given minutes at once and writes nonsense. (Bubblegum)
+const MAX_GAP: f64 = 6.0;
 /// Silence after the audio of a full pass (the model writes the last word only once it has heard some).
 pub(crate) const TAIL: usize = 12800;
 
@@ -382,6 +385,7 @@ impl<'m> Session<'m> {
         }
         let mult = if self.skip_stream { 1.5 } else if self.opt.low_cpu { 6.0 } else { 2.0 };
         self.gap = mult * secs * SR as f64;
+        self.bound_gap();
         // output frames are 40 ms = one input frame: back to the original timeline
         let tk: Vec<Token> = tk.iter().map(|t| Token { frame: map[(t.frame as usize).min(map.len() - 1)] as u32, ..*t }).collect();
         let all = words(&self.m.asr.pieces, &tk, 0.0);
@@ -413,6 +417,10 @@ impl<'m> Session<'m> {
         self.full_dirty = false;
         self.ntok = self.stoks.len();
         self.commit(false);
+    }
+
+    fn bound_gap(&mut self) {
+        self.gap = self.gap.min(MAX_GAP * SR as f64);
     }
 
     /// The first n open words are final; the open region restarts at sample `cut`, with `ctx` samples of left context.
@@ -455,19 +463,35 @@ impl<'m> Session<'m> {
         // audio shows to go on; the open text is on screen either way)
         if let Some(j) = (0..ws.len().saturating_sub(1)).rev().find(|&j| is_end(&ws[j].w, &self.m.asr.langs[self.lang])) {
             let heard = (self.full_at as f64 / SR as f64 - ws[j].te) >= SURE;
-            if !heard || !self.prev_ends.iter().any(|(te, w)| (te - ws[j].te).abs() < 0.12 && *w == norm(&ws[j].w)) {
+            if heard && self.prev_ends.iter().any(|(te, w)| (te - ws[j].te).abs() < 0.12 && *w == norm(&ws[j].w)) {
+                let cut = at(j);
+                self.freeze(j + 1, cut, SR);
                 return;
             }
-            let cut = at(j);
-            self.freeze(j + 1, cut, SR);
+        }
+        // no sure end: when the re-decoded audio passes CAP it is cut all the same, or it would grow with every
+        // re-decode for as long as someone talks without a break
+        if self.dec_len <= CAP {
             return;
         }
-        // no dot: when the re-decoded audio passes CAP, cut at the longest pause between words
-        if self.dec_len > CAP && ws.len() > 1 {
-            if let Some(j) = longest_pause(ws) {
-                let cut = at(j);
-                self.freeze(j + 1, cut, CTX);
+        if self.open.is_empty() {
+            // the re-decodes write nothing (music, noise): what the stream heard is all there is
+            let cut = (self.full_at - CTX).max(self.open0);
+            let (from, to) = (self.open0 as f64 / SR as f64, cut as f64 / SR as f64);
+            self.open = self.stream_words().into_iter().filter(|w| w.t >= from && w.te < to).collect();
+            if self.open.is_empty() {
+                self.open0 = cut;
+                self.ctx_len = CTX;
+                self.trim();
+            } else {
+                self.freeze(self.open.len(), cut, CTX);
             }
+            return;
+        }
+        let ends: Vec<bool> = ws.iter().map(|w| is_end(&w.w, &self.m.asr.langs[self.lang])).collect();
+        if let Some(j) = forced_cut(ws, &ends, self.open0 as f64 / SR as f64, self.full_at as f64 / SR as f64) {
+            let cut = at(j);
+            self.freeze(j + 1, cut, if ends[j] { SR } else { CTX });
         }
     }
 
@@ -588,6 +612,7 @@ impl<'m> Session<'m> {
                                 _ => x.len() as f64 / SR as f64 * self.opt.decode_rtf as f64,
                             };
                             self.gap += 3.0 * secs * SR as f64;
+                            self.bound_gap();
                         }
                         self.ev.push(Event::Eou { at: self.pos as f32 / SR as f32, p });
                         end = p > 0.5;
@@ -662,6 +687,18 @@ pub(crate) fn compress(fr: &[f32], v: &[bool], a: i64) -> (Vec<f32>, Vec<i64>) {
     (x, keep.into_iter().map(|k| a + k as i64).collect())
 }
 
+/// The word to cut an open region after when it must be cut: the last sentence end with enough heard after it, else the
+/// longest pause, in both cases past the first third so that little is left open. Falls back to any pause.
+fn forced_cut(ws: &[W], ends: &[bool], from: f64, to: f64) -> Option<usize> {
+    let early = from + (to - from) / 3.0;
+    let good = |j: usize| ws[j].te >= early && ws[j].te <= to - SURE;
+    let last = ws.len().saturating_sub(1);
+    (0..last).rev().find(|&j| ends[j] && good(j)).or_else(|| {
+        let gap = |j: usize| ws[j + 1].t - ws[j].te;
+        (0..last).filter(|&j| good(j)).max_by(|&a, &b| gap(a).total_cmp(&gap(b))).or_else(|| longest_pause(ws)).or(last.checked_sub(1))
+    })
+}
+
 /// Index j of the longest gap between word j and j + 1.
 pub(crate) fn longest_pause(ws: &[W]) -> Option<usize> {
     let mut best = None;
@@ -693,6 +730,22 @@ pub(crate) fn close(w: &str, finished: bool, lang: &crate::model::LangInfo) -> S
 mod tests {
     use super::*;
     use crate::model::LangInfo;
+
+    /// A region that must be cut is cut after a sentence, else at its longest pause, and never near either edge.
+    #[test]
+    fn forced_cuts() {
+        let word = |t: f64, te: f64| W { w: "x".into(), t, te, tw: t, lp: 0.0, ts: vec![], join: false };
+        // Ten words of 1 s; the longest pause is after the seventh.
+        let ws: Vec<W> = (0..10).map(|i| word(i as f64, i as f64 + if i == 6 { 0.5 } else { 0.9 })).collect();
+        let mut ends = vec![false; 10];
+        assert_eq!(forced_cut(&ws, &ends, 0.0, 10.0), Some(6));
+        ends[1] = true; // too early
+        ends[9] = true; // too fresh
+        assert_eq!(forced_cut(&ws, &ends, 0.0, 10.0), Some(6));
+        ends[4] = true;
+        assert_eq!(forced_cut(&ws, &ends, 0.0, 10.0), Some(4));
+        assert_eq!(forced_cut(&ws[..1], &ends[..1], 0.0, 1.0), None);
+    }
 
     /// The end-of-turn rules' marks: no mark or a plain full stop is closed ("..." or the full stop); ? ! "..." stay;
     /// Khmer is never closed.

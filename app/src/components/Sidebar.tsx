@@ -8,7 +8,6 @@ import {
   Info,
   Layers,
   NotebookPen,
-  Settings2,
   SlidersHorizontal,
   Sparkles,
 } from "lucide-react";
@@ -17,7 +16,6 @@ import type { AppSettings } from "@/bindings";
 import { useSettings } from "../hooks/useSettings";
 import {
   GeneralSettings,
-  AdvancedSettings,
   DictionarySettings,
   HistorySettings,
   AboutSettings,
@@ -61,14 +59,9 @@ export const SECTIONS_CONFIG = {
     component: ModelsSettings,
   },
   general: {
-    labelKey: "sidebar.general",
+    labelKey: "sidebar.settings",
     icon: SlidersHorizontal,
     component: GeneralSettings,
-  },
-  advanced: {
-    labelKey: "sidebar.advanced",
-    icon: Settings2,
-    component: AdvancedSettings,
   },
   debug: {
     labelKey: "sidebar.debug",

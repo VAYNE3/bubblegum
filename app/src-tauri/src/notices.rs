@@ -23,6 +23,8 @@ pub enum NoticeLevel {
     Error,
     /// The user got a result, but not the one they set up.
     Warning,
+    /// Nothing went wrong: there's something new to try.
+    Info,
 }
 
 /// Each source has one slot in the store. Only dictation notices use the
@@ -50,10 +52,12 @@ pub enum NoticeCode {
     ModelLoadFailed,
     NoModelSelected,
     PostProcessFailed,
+    TranslateFailed,
     EditFailed,
     FileTranscriptionFailed,
     FilePostProcessFailed,
     NoteRecordingFailed,
+    WhatsNew,
 }
 
 impl NoticeCode {
@@ -71,7 +75,8 @@ impl NoticeCode {
             | Self::EditFailed
             | Self::FileTranscriptionFailed
             | Self::NoteRecordingFailed => NoticeLevel::Error,
-            Self::PostProcessFailed | Self::FilePostProcessFailed => NoticeLevel::Warning,
+            Self::PostProcessFailed | Self::TranslateFailed | Self::FilePostProcessFailed => NoticeLevel::Warning,
+            Self::WhatsNew => NoticeLevel::Info,
         }
     }
 
@@ -88,10 +93,12 @@ impl NoticeCode {
             Self::ModelLoadFailed => &strings.model_load_failed_title,
             Self::NoModelSelected => &strings.no_model_selected_title,
             Self::PostProcessFailed => &strings.post_process_failed_title,
+            Self::TranslateFailed => &strings.translate_failed_title,
             Self::EditFailed => &strings.edit_failed_title,
             Self::FileTranscriptionFailed => &strings.file_transcription_failed_title,
             Self::FilePostProcessFailed => &strings.file_post_process_failed_title,
             Self::NoteRecordingFailed => &strings.note_recording_failed_title,
+            Self::WhatsNew => &strings.whats_new_title,
         }
     }
 }
@@ -238,6 +245,20 @@ pub fn dismiss_notice(app: AppHandle, source: NoticeSource, code: NoticeCode) {
 #[specta::specta]
 pub fn dismiss_overlay_notice(app: AppHandle) {
     overlay::dismiss_overlay_notice(&app);
+}
+
+/// Tells the user, over whatever they're doing, what an update brought. It
+/// isn't kept: nothing is wrong. `false`: a dictation has the overlay, so try
+/// again after it.
+#[tauri::command]
+#[specta::specta]
+pub fn announce_news(app: AppHandle, headline: String) -> bool {
+    if overlay::is_session_showing() {
+        return false;
+    }
+    let notice = Notice::new(NoticeCode::WhatsNew, NoticeSource::Dictation).with_detail(headline);
+    overlay::show_overlay_notice(&app, &notice);
+    true
 }
 
 #[cfg(test)]

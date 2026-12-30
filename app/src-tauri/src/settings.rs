@@ -469,6 +469,13 @@ pub struct AppSettings {
     pub custom_words: Vec<String>,
     #[serde(default = "crate::flow::default_snippets")]
     pub snippets: Vec<crate::flow::Snippet>,
+    /// One more press of Space types a dictation in English.
+    #[serde(default = "default_translate_enabled")]
+    pub translate_enabled: bool,
+    #[serde(default)]
+    pub translate_style: crate::translate::TranslateStyle,
+    #[serde(default)]
+    pub translate_engine: crate::translate::TranslateEngine,
     #[serde(default)]
     pub model_unload_timeout: ModelUnloadTimeout,
     #[serde(default = "default_word_correction_threshold")]
@@ -710,6 +717,10 @@ fn default_sound_theme() -> SoundTheme {
 
 fn default_theme() -> Theme {
     Theme::System
+}
+
+fn default_translate_enabled() -> bool {
+    true
 }
 
 fn default_post_process_enabled() -> bool {
@@ -1069,6 +1080,9 @@ pub fn get_default_settings() -> AppSettings {
         log_level: default_log_level(),
         custom_words: Vec::new(),
         snippets: crate::flow::default_snippets(),
+        translate_enabled: default_translate_enabled(),
+        translate_style: Default::default(),
+        translate_engine: Default::default(),
         model_unload_timeout: ModelUnloadTimeout::default(),
         word_correction_threshold: default_word_correction_threshold(),
         history_limit: default_history_limit(),

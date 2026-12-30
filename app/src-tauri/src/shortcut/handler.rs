@@ -32,6 +32,18 @@ pub fn handle_shortcut_event(
     hotkey_string: &str,
     is_pressed: bool,
 ) {
+    if crate::translate::shortcut_event(binding_id, is_pressed) {
+        return;
+    }
+    if binding_id == crate::translate::BINDING {
+        if is_pressed && crate::translate::space_pressed(app) {
+            if let Some(coordinator) = app.try_state::<TranscriptionCoordinator>() {
+                coordinator.finish_dictation();
+            }
+        }
+        return;
+    }
+
     let settings = get_settings(app);
 
     // Transcribe bindings are handled by the coordinator.

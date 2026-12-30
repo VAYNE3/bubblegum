@@ -693,10 +693,27 @@
 .gum-tabs button:hover {
   color: var(--color-text);
 }
-.gum-tabs button[aria-selected="true"] {
+.gum-tabs button[aria-selected="true"],
+.gum-tabs button[aria-checked="true"] {
   border-color: transparent;
   background: var(--color-text);
   color: var(--color-background);
+}
+.gum-said {
+  background: #ffd3e6;
+  color: #2a0f1c;
+  animation: gum-said 0.35s var(--gum-ease);
+}
+@keyframes gum-said {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gum-said {
+    animation: none;
+  }
 }
 .gum-note-text {
   flex: 1;

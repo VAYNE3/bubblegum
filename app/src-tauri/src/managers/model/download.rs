@@ -455,5 +455,33 @@ impl ModelManager {
     }
 }
 
+/// Downloads one file and checks it. `true`: it's complete in `partial`.
+/// `false`: cancelled; the next call goes on from there.
+pub(crate) async fn download_file(
+    url: &str,
+    partial: &Path,
+    size: u64,
+    sha256: &str,
+    cancel: &CancellationToken,
+    progress: &(dyn Fn(u64) + Send + Sync),
+) -> Result<bool> {
+    let name = partial.file_name().unwrap_or_default().to_string_lossy();
+    let outcome = ModelManager::download_http_resumable_with_events(
+        &name,
+        url,
+        partial,
+        Some(size),
+        Some(sha256),
+        cancel,
+        &|event| {
+            if let HttpDownloadEvent::Progress(at) = event {
+                progress(at.downloaded);
+            }
+        },
+    )
+    .await?;
+    Ok(matches!(outcome, HttpDownloadOutcome::Completed))
+}
+
 #[cfg(test)]
 mod tests;

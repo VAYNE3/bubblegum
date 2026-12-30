@@ -24,7 +24,8 @@
     "about": "เกี่ยวกับ",
     "dictionary": "Dictionary",
     "home": "Home",
-    "notes": "Notes"
+    "notes": "Notes",
+    "settings": "Settings"
   },
   "onboarding": {
     "customModelDescription": "ไม่รองรับอย่างเป็นทางการ",
@@ -223,6 +224,11 @@
     "linux": {
       "tryIt": "ใช้งานไม่ได้ใช่ไหม <guide>คู่มือการตั้งค่า Linux</guide>",
       "done": "ใช้งานในแอปอื่นไม่ได้ใช่ไหม <guide>คู่มือการตั้งค่า Linux</guide>"
+    },
+    "translate": {
+      "hint": "You can change this later in Settings.",
+      "subtitle": "Finish a dictation with one more <key></key> and it's typed in English, in your style.",
+      "title": "Say it in Persian, send it in English"
     }
   },
   "modelTable": {
@@ -919,6 +925,13 @@
           "title": "tinyasr"
         }
       }
+    },
+    "tabs": {
+      "app": "App",
+      "dictation": "Dictation",
+      "sound": "Sound",
+      "translate": "Translate",
+      "typing": "Typing"
     }
   },
   "footer": {
@@ -937,7 +950,8 @@
     "portableUpdateBrowseButton": "เปิด GitHub Releases"
   },
   "whatsNew": {
-    "title": "มีอะไรใหม่ใน Bubblegum v{{version}}"
+    "title": "มีอะไรใหม่ใน Bubblegum v{{version}}",
+    "done": "Got it"
   },
   "common": {
     "playbackPosition": "ตำแหน่งการเล่น",
@@ -981,7 +995,11 @@
     "transcriptionFailedTitle": "ถอดเสียงไม่สำเร็จ",
     "editFailed": "Your text is unchanged. Check the service in Smart Edit, then try again.",
     "editFailedTitle": "Couldn't Edit the Text",
-    "noteRecordingFailedTitle": "Note Recording Failed"
+    "noteRecordingFailedTitle": "Note Recording Failed",
+    "translateFailed": "The translation didn't finish, so your words were pasted as you said them. Check Translate in Settings.",
+    "translateFailedTitle": "Pasted Without Translating",
+    "whatsNewOpen": "Click here to see how it works.",
+    "whatsNewTitle": "New in Bubblegum"
   },
   "notices": {
     "errorOne": "ข้อผิดพลาด {{n}} รายการ",
@@ -1006,7 +1024,10 @@
   "overlay": {
     "transcribing": "กำลังถอดเสียง...",
     "processing": "กำลังประมวลผล...",
-    "loadingModel": "กำลังโหลดโมเดล..."
+    "loadingModel": "กำลังโหลดโมเดล...",
+    "space": "Space",
+    "spaceTranslates": "English",
+    "translating": "Translating..."
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} อาจกำลังบล็อกปุ่มลัด 1 รายการ",
@@ -1152,6 +1173,55 @@
     "text": "Type this",
     "title": "Snippets",
     "trigger": "When I say"
+  },
+  "translate": {
+    "engine": {
+      "local": "This computer",
+      "localNote": "Free and private. Works without internet.",
+      "noService": "Pick a service and add its key in Smart Edit first. Apple Intelligence can't translate Persian.",
+      "online": "Online service",
+      "onlineNote": "Your words are sent to {{service}}.",
+      "title": "Translator",
+      "where": "Translate with",
+      "yourService": "the service you set up"
+    },
+    "guide": {
+      "read": "It's typed in English, in your style.",
+      "result": "see you tmrw!",
+      "space": "When you're done, press Space once more.",
+      "talk": "Talk in Persian, as always."
+    },
+    "local": {
+      "downloading": "Downloading: {{percent}}%. You can keep using Bubblegum.",
+      "failed": "The download stopped. Try again and it goes on from there.",
+      "get": "Download",
+      "missing": "One download of {{size}} GB, then it works offline.",
+      "pause": "Pause",
+      "ready": "Ready. It uses {{size}} GB.",
+      "remove": "Remove",
+      "retry": "Try again",
+      "title": "Translator for this computer",
+      "unsupported": "It needs a Mac with an Apple chip or a 64-bit Windows PC. You can use an online service instead."
+    },
+    "sample": {
+      "casual": "Hey, I'm pretty wiped today. Can we push the meeting to 5 tomorrow?",
+      "direct": "I'm tired today. Can we meet at 5 tomorrow instead?",
+      "friendly": "Hi! I'm really tired today. Would it be okay to move our meeting to 5 tomorrow?",
+      "gen_z": "ngl i'm so cooked today, can we move the meeting to 5 tmrw?",
+      "professional": "Hi, I'm not feeling my best today. Could we move the meeting to 5 tomorrow?"
+    },
+    "style": {
+      "casual": "Casual",
+      "direct": "Short",
+      "friendly": "Friendly",
+      "gen_z": "Gen Z",
+      "professional": "Professional",
+      "title": "Your style"
+    },
+    "toggle": {
+      "description": "While you dictate in Persian, press Space once more. It's typed in English.",
+      "title": "Translate with Space"
+    }
   },
   "updates": {
     "check": "Check for updates",

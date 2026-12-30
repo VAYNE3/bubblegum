@@ -219,6 +219,19 @@ const settingUpdaters: {
     commands.changeLanguageDetectionSetting(value as LanguageDetectionMode),
   language_detection_window_secs: (value) =>
     commands.changeLanguageDetectionWindowSetting(value as number),
+  translate_enabled: () => saveTranslate(),
+  translate_style: () => saveTranslate(),
+  translate_engine: () => saveTranslate(),
+};
+
+/** The three are saved together, as they are once the change is in. */
+const saveTranslate = async () => {
+  const now = useSettingsStore.getState().settings;
+  await commands.changeTranslateSetting(
+    now?.translate_enabled ?? true,
+    now?.translate_style ?? "casual",
+    now?.translate_engine ?? "local",
+  );
 };
 
 export const useSettingsStore = create<SettingsStore>()(

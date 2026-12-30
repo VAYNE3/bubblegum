@@ -14,6 +14,7 @@ import { isChinese } from "@/lib/utils/languageSuggestions";
 import { Welcome } from "./screens/Welcome";
 import { Permissions } from "./screens/Permissions";
 import { Model } from "./screens/Model";
+import { Translate } from "./screens/Translate";
 import { Demo } from "./screens/Demo";
 import { TryIt } from "./screens/TryIt";
 import { useOsType } from "@/hooks/useOsType";
@@ -140,6 +141,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
   const steps = STEP_ORDER.filter(
     (s) =>
       (s !== "permissions" || permissions.needed || store.welcomeBack) &&
+      (s !== "translate" || store.languages.includes("fa")) &&
       (s !== "model" || !duo || store.returnTo !== null),
   );
   const step = steps.includes(store.step) ? store.step : steps[0];
@@ -228,6 +230,8 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
           onChoose={chooseModel}
         />
       );
+    case "translate":
+      return <Translate progress={progress} onBack={back} onContinue={next} />;
     case "demo":
       return (
         <Demo

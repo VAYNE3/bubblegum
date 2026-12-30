@@ -26,6 +26,7 @@ import { DebugSettings, ModelsSettings } from "./components/settings";
 import { Home } from "./components/home/Home";
 import { useNoteStore } from "./stores/noteStore";
 import { FileDropOverlay } from "./components/FileDropOverlay";
+import { WhatsNewGate } from "./components/whats-new";
 import { Sidebar, SidebarSection, SECTIONS_CONFIG } from "./components/Sidebar";
 import { useSettings } from "./hooks/useSettings";
 import { useSettingsStore } from "./stores/settingsStore";
@@ -346,6 +347,7 @@ function App() {
         </main>
         <Footer onShowHistory={showHistory} />
         <FileDropOverlay onDropped={showHistory} />
+        <WhatsNewGate />
       </div>
     );
   }

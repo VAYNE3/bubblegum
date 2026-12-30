@@ -1,8 +1,13 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Dialog } from "../ui";
+import { Button } from "../ui/Button";
 import { MarkdownContent } from "./MarkdownContent";
+import { TranslateGuide } from "./TranslateGuide";
 import type { ReleaseNote } from "./releaseNotes";
+
+/** Versions with something to learn show how, above their notes. */
+const GUIDES: Record<string, React.FC> = { "1.2.0": TranslateGuide };
 
 interface WhatsNewModalProps {
   note: ReleaseNote;
@@ -16,6 +21,7 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({
   onDismiss,
 }) => {
   const { t } = useTranslation();
+  const Guide = GUIDES[note.version];
 
   return (
     <Dialog
@@ -25,8 +31,17 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({
       onOpenChange={(nextOpen) => {
         if (!nextOpen) onDismiss();
       }}
+      className="sm:max-w-xl"
+      footer={
+        <Button variant="primary" size="md" onClick={onDismiss}>
+          {t("whatsNew.done")}
+        </Button>
+      }
     >
-      <MarkdownContent markdown={note.markdown} />
+      <div className="flex flex-col gap-5 pt-1">
+        {Guide && <Guide />}
+        <MarkdownContent markdown={note.markdown} />
+      </div>
     </Dialog>
   );
 };

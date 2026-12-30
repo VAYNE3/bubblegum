@@ -208,6 +208,8 @@ enum Effect {
 enum Command {
     Input(InputEvent),
     Cancel { recording_was_active: bool },
+    /// Ends the recording as its shortcut would.
+    Finish,
     ProcessingFinished,
 }
 
@@ -500,6 +502,17 @@ impl CoordinatorState {
         None
     }
 
+    /// Ends the recording, however it was started. What comes in meanwhile
+    /// for its key, still down or not, is handled as for any stop.
+    fn on_finish(&mut self) -> Option<Effect> {
+        let Stage::Recording(binding_id) = &self.stage else {
+            return None;
+        };
+        let binding_id = binding_id.clone();
+        self.pending_release = None;
+        Some(self.begin_processing(binding_id, String::new()))
+    }
+
     fn on_cancel(&mut self, recording_was_active: bool) {
         self.pending_release = None;
         // An explicit cancel abandons any remembered start too — the user
@@ -634,6 +647,11 @@ impl TranscriptionCoordinator {
                                 emit_recording_phase(&app, RecordingPhase::Cancelled);
                             }
                         }
+                        Command::Finish => {
+                            if let Some(effect) = state.on_finish() {
+                                run_effect(&app, &mut state, effect);
+                            }
+                        }
                         Command::ProcessingFinished => {
                             if let Some(effect) = state.on_processing_finished() {
                                 run_effect(&app, &mut state, effect);
@@ -725,6 +743,13 @@ impl TranscriptionCoordinator {
         }
     }
 
+    /// Ends the running dictation, if there is one.
+    pub fn finish_dictation(&self) {
+        if self.tx.send(Command::Finish).is_err() {
+            warn!("Transcription coordinator channel closed");
+        }
+    }
+
     pub fn notify_processing_finished(&self) {
         if self.tx.send(Command::ProcessingFinished).is_err() {
             warn!("Transcription coordinator channel closed");
@@ -803,6 +828,16 @@ mod tests {
             ),
             PttAction::CancelRelease
         );
+    }
+
+    #[test]
+    fn finishing_ends_a_recording_and_nothing_else() {
+        let mut state = CoordinatorState::new();
+        assert!(state.on_finish().is_none());
+        state.stage = Stage::Recording("transcribe".into());
+        assert!(state.on_finish().is_some());
+        assert!(matches!(state.stage, Stage::Processing));
+        assert!(state.on_finish().is_none());
     }
 
     #[test]

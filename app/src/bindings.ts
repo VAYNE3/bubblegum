@@ -364,6 +364,39 @@ async getUsage() : Promise<Result<UsageDay[], string>> {
     else return { status: "error", error: e  as any };
 }
 },
+async getTranslateState() : Promise<TranslateState> {
+    return await TAURI_INVOKE("get_translate_state");
+},
+async changeTranslateSetting(enabled: boolean, style: TranslateStyle, engine: TranslateEngine) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_translate_setting", { enabled, style, engine }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async downloadTranslator() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("download_translator") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async cancelTranslatorDownload() : Promise<void> {
+    await TAURI_INVOKE("cancel_translator_download");
+},
+/**
+ * Stops it and gives its space back.
+ */
+async removeTranslator() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("remove_translator") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 /**
  * Temporarily unregister all bindings while the user is recording a
  * shortcut in the UI. This avoids firing actions while keys are recorded.
@@ -1206,6 +1239,14 @@ async dismissNotice(source: NoticeSource, code: NoticeCode) : Promise<void> {
  */
 async dismissOverlayNotice() : Promise<void> {
     await TAURI_INVOKE("dismiss_overlay_notice");
+},
+/**
+ * Tells the user, over whatever they're doing, what an update brought. It
+ * isn't kept: nothing is wrong. `false`: a dictation has the overlay, so try
+ * again after it.
+ */
+async announceNews(headline: string) : Promise<boolean> {
+    return await TAURI_INVOKE("announce_news", { headline });
 }
 }
 
@@ -1214,6 +1255,7 @@ async dismissOverlayNotice() : Promise<void> {
 
 export const events = __makeEvents__<{
 historyUpdatePayload: HistoryUpdatePayload,
+localStatus: LocalStatus,
 noteEvent: NoteEvent,
 noticesChanged: NoticesChanged,
 recordingStateEvent: RecordingStateEvent,
@@ -1224,6 +1266,7 @@ transcriptionJob: TranscriptionJob,
 updateStatus: UpdateStatus
 }>({
 historyUpdatePayload: "history-update-payload",
+localStatus: "local-status",
 noteEvent: "note-event",
 noticesChanged: "notices-changed",
 recordingStateEvent: "recording-state-event",
@@ -1285,7 +1328,11 @@ selected_channel?: number | null; clamshell_microphone?: string | null; selected
  * Every language the person dictates in (codes, e.g. ["en", "zh"]),
  * picked during onboarding. Empty until then.
  */
-spoken_languages?: string[]; overlay_position?: OverlayPosition; debug_mode?: boolean; log_level?: LogLevel; custom_words?: string[]; snippets?: Snippet[]; model_unload_timeout?: ModelUnloadTimeout; word_correction_threshold?: number; history_limit?: number; recording_retention_period?: RecordingRetentionPeriod; paste_method?: PasteMethod; clipboard_handling?: ClipboardHandling; auto_submit?: boolean; auto_submit_key?: AutoSubmitKey; post_process_enabled?: boolean; post_process_provider_id?: string; post_process_providers?: PostProcessProvider[]; post_process_api_keys?: SecretMap; post_process_models?: Partial<{ [key in string]: string }>; post_process_prompts?: LLMPrompt[]; post_process_selected_prompt_id?: string | null; mute_while_recording?: boolean; append_trailing_space?: boolean; app_language?: string; theme?: Theme; experimental_enabled?: boolean; lazy_stream_close?: boolean; 
+spoken_languages?: string[]; overlay_position?: OverlayPosition; debug_mode?: boolean; log_level?: LogLevel; custom_words?: string[]; snippets?: Snippet[]; 
+/**
+ * One more press of Space types a dictation in English.
+ */
+translate_enabled?: boolean; translate_style?: TranslateStyle; translate_engine?: TranslateEngine; model_unload_timeout?: ModelUnloadTimeout; word_correction_threshold?: number; history_limit?: number; recording_retention_period?: RecordingRetentionPeriod; paste_method?: PasteMethod; clipboard_handling?: ClipboardHandling; auto_submit?: boolean; auto_submit_key?: AutoSubmitKey; post_process_enabled?: boolean; post_process_provider_id?: string; post_process_providers?: PostProcessProvider[]; post_process_api_keys?: SecretMap; post_process_models?: Partial<{ [key in string]: string }>; post_process_prompts?: LLMPrompt[]; post_process_selected_prompt_id?: string | null; mute_while_recording?: boolean; append_trailing_space?: boolean; app_language?: string; theme?: Theme; experimental_enabled?: boolean; lazy_stream_close?: boolean; 
 /**
  * Experimental, macOS only: move a Bluetooth headset (AirPods) to this
  * Mac while recording, so its microphone does not return silence while
@@ -1460,6 +1507,11 @@ export type LanguageStatus =
  * Auto can't work here; `language` is used instead.
  */
 { kind: "auto_unavailable"; language: string; reason: AutoUnavailableReason }
+export type LocalStatus = 
+/**
+ * There is no build for this computer.
+ */
+{ state: "unsupported" } | { state: "missing"; megabytes: number } | { state: "downloading"; percent: number } | { state: "ready"; megabytes: number } | { state: "failed"; error: string }
 export type LogLevel = "trace" | "debug" | "info" | "warn" | "error"
 export type ModelInfo = { id: string; name: string; description: string; filename: string; source: ModelSource; size_mb: number; is_downloaded: boolean; is_downloading: boolean; partial_size: number; accuracy_score: number; speed_score: number; supports_translation: boolean; is_recommended: boolean; supported_languages: string[]; supports_language_selection: boolean; is_custom: boolean; supports_streaming: boolean; supports_language_detection: boolean }
 export type ModelLoadStatus = { is_loaded: boolean; current_model: string | null }
@@ -1572,7 +1624,7 @@ detail: string | null }
 /**
  * The frontend maps each code to its text in `src/lib/notices.ts`.
  */
-export type NoticeCode = "TranscriptionFailed" | "PasteFailed" | "PasteBlockedElevated" | "NoMicrophone" | "MicrophoneSilent" | "MicPermissionDenied" | "RecordingFailed" | "ModelLoadFailed" | "NoModelSelected" | "PostProcessFailed" | "EditFailed" | "FileTranscriptionFailed" | "FilePostProcessFailed" | "NoteRecordingFailed"
+export type NoticeCode = "TranscriptionFailed" | "PasteFailed" | "PasteBlockedElevated" | "NoMicrophone" | "MicrophoneSilent" | "MicPermissionDenied" | "RecordingFailed" | "ModelLoadFailed" | "NoModelSelected" | "PostProcessFailed" | "TranslateFailed" | "EditFailed" | "FileTranscriptionFailed" | "FilePostProcessFailed" | "NoteRecordingFailed" | "WhatsNew"
 export type NoticeLevel = 
 /**
  * Nothing came out, or Handy can't do its job.
@@ -1581,7 +1633,11 @@ export type NoticeLevel =
 /**
  * The user got a result, but not the one they set up.
  */
-"warning"
+"warning" | 
+/**
+ * Nothing went wrong: there's something new to try.
+ */
+"info"
 /**
  * Each source has one slot in the store. Only dictation notices use the
  * overlay: a file job finishes while the user is doing something else, and
@@ -1749,7 +1805,7 @@ export type StreamTextEvent = { committed: string; tentative: string }
 /**
  * Semantic kind of "working" phase, used to localize the spinner label.
  */
-export type StreamWorkKind = "transcribing" | "polishing"
+export type StreamWorkKind = "transcribing" | "polishing" | "translating"
 /**
  * UI appearance mode. `System` follows the OS `prefers-color-scheme`; `Light`
  * and `Dark` force one of the two palettes Handy already ships.
@@ -1797,6 +1853,24 @@ export type TranscriptionOutcome =
  * Transcribing or pasting failed.
  */
 "failed"
+export type TranslateEngine = 
+/**
+ * The model on this computer.
+ */
+"local" | 
+/**
+ * The service set up in Smart Edit.
+ */
+"online"
+/**
+ * What the settings page needs to know.
+ */
+export type TranslateState = { local: LocalStatus; 
+/**
+ * The name of the online service that would be used, if one is set up.
+ */
+online: string | null }
+export type TranslateStyle = "gen_z" | "casual" | "friendly" | "professional" | "direct"
 export type TypingTool = "auto" | "wtype" | "kwtype" | "dotool" | "ydotool" | "xdotool"
 export type UpdateStatus = { state: "idle" } | { state: "checking" } | { state: "up_to_date" } | { state: "downloading"; version: string; percent: number } | 
 /**

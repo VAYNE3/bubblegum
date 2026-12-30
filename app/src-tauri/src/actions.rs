@@ -12,6 +12,7 @@ use crate::managers::transcription::{Transcription, TranscriptionManager};
 use crate::notices::{self, Notice, NoticeCode, NoticeSource};
 use crate::settings::{get_settings, AppSettings, OverlayStyle, APPLE_INTELLIGENCE_PROVIDER_ID};
 use crate::shortcut;
+use crate::translate;
 use crate::tray::{set_tray_state, TrayIconState};
 use crate::utils::{
     self, show_processing_overlay, show_recording_overlay, show_transcribing_overlay,
@@ -116,6 +117,7 @@ struct FinishGuard(AppHandle, Arc<TranscriptionManager>);
 impl Drop for FinishGuard {
     fn drop(&mut self) {
         self.1.maybe_unload_immediately("transcription session");
+        translate::recording_ended(&self.0);
         if let Some(c) = self.0.try_state::<TranscriptionCoordinator>() {
             c.notify_processing_finished();
         }
@@ -476,6 +478,18 @@ pub(crate) struct ProcessedTranscription {
     pub post_process_failed: bool,
 }
 
+/// The dictation in English, or as it was said if that didn't work.
+async fn translate_output(app: &AppHandle, transcription: &str) -> ProcessedTranscription {
+    let said = flow::expand_snippets(transcription, &get_settings(app).snippets);
+    let translated = translate::translate(app, &said).await;
+    ProcessedTranscription {
+        post_process_failed: translated.is_none(),
+        final_text: translated.clone().unwrap_or(said),
+        post_processed_text: translated,
+        post_process_prompt: None,
+    }
+}
+
 pub(crate) async fn process_transcription_output(
     app: &AppHandle,
     transcription: &str,
@@ -698,6 +712,7 @@ impl ShortcutAction for TranscribeAction {
         if recording_error.is_none() {
             // Dynamically register the cancel shortcut in a separate task to avoid deadlock
             shortcut::register_cancel_shortcut(app);
+            translate::recording_started(app, &binding_id);
         } else {
             // Starting failed (for example due to blocked microphone permissions).
             // Revert UI state so we don't stay stuck in the recording overlay.
@@ -726,6 +741,7 @@ impl ShortcutAction for TranscribeAction {
 
         // Unregister the cancel shortcut when transcription stops
         shortcut::unregister_cancel_shortcut(app);
+        translate::recording_stopped();
 
         let stop_time = Instant::now();
         debug!("TranscribeAction::stop called for binding: {}", binding_id);
@@ -853,6 +869,13 @@ impl ShortcutAction for TranscribeAction {
                                 utils::redact_text(&transcription)
                             );
 
+                            let translating = translate::settle(&ah).await
+                                && !is_blank_transcription(&transcription);
+                            if translating && use_streaming_overlay {
+                                tm.emit_stream_working(StreamWorkKind::Translating);
+                            } else if translating {
+                                show_processing_overlay(&ah);
+                            }
                             if post_process || edit {
                                 if use_streaming_overlay {
                                     tm.emit_stream_working(StreamWorkKind::Polishing);
@@ -861,6 +884,9 @@ impl ShortcutAction for TranscribeAction {
                                 }
                             }
                             let process = async {
+                                if translating {
+                                    return Some(translate_output(&ah, &transcription).await);
+                                }
                                 if !edit || is_blank_transcription(&transcription) {
                                     return Some(
                                         process_transcription_output(
@@ -955,6 +981,11 @@ impl ShortcutAction for TranscribeAction {
                                 let ah_clone = ah.clone();
                                 let paste_time = Instant::now();
                                 let post_process_failed = processed.post_process_failed;
+                                let failed_code = if translating {
+                                    NoticeCode::TranslateFailed
+                                } else {
+                                    NoticeCode::PostProcessFailed
+                                };
                                 let rm_for_paste = Arc::clone(&rm);
                                 // Taken before the paste thread exists, and so
                                 // before the next session can start.
@@ -993,7 +1024,7 @@ impl ShortcutAction for TranscribeAction {
                                                     }
                                                     let notice = post_process_failed.then(|| {
                                                         Notice::new(
-                                                            NoticeCode::PostProcessFailed,
+                                                            failed_code,
                                                             NoticeSource::Dictation,
                                                         )
                                                     });

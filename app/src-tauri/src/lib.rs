@@ -34,6 +34,7 @@ mod transcription_coordinator;
 mod transcription_hook;
 mod tray;
 mod tray_i18n;
+pub mod translate;
 mod updates;
 mod utils;
 pub mod webkit_renderer;
@@ -226,6 +227,7 @@ fn initialize_core_logic(app_handle: &AppHandle) {
     app_handle.manage(TranscriptionJobManager::new(app_handle));
     notes::init(app_handle).expect("Failed to initialize notes");
     updates::init(app_handle);
+    translate::local::init(app_handle);
 
     // Note: Shortcuts are NOT initialized here.
     // The frontend is responsible for calling the `initialize_shortcuts` command
@@ -730,6 +732,11 @@ pub fn run(mut cli_args: CliArgs) {
             shortcut::update_custom_words,
             flow::update_snippets,
             flow::get_usage,
+            translate::get_translate_state,
+            translate::change_translate_setting,
+            translate::local::download_translator,
+            translate::local::cancel_translator_download,
+            translate::local::remove_translator,
             shortcut::suspend_all_bindings,
             shortcut::resume_all_bindings,
             shortcut::change_mute_while_recording_setting,
@@ -838,6 +845,7 @@ pub fn run(mut cli_args: CliArgs) {
             notices::get_active_notices,
             notices::dismiss_notice,
             notices::dismiss_overlay_notice,
+            notices::announce_news,
         ])
         .events(collect_events![
             managers::history::HistoryUpdatePayload,
@@ -848,6 +856,7 @@ pub fn run(mut cli_args: CliArgs) {
             actions::TranscriptionCompleteEvent,
             notes::NoteEvent,
             updates::UpdateStatus,
+            translate::local::LocalStatus,
             notices::NoticesChanged,
         ]);
 

@@ -78,6 +78,8 @@ const RecordingOverlay: React.FC = () => {
   // True once live text overflows the cap. A top overlay fades its top edge only
   // while overflowing, so the resting first line stays crisp flush under the pill.
   const [overflowing, setOverflowing] = useState(false);
+  /** One more press of Space would type this dictation in English. */
+  const [canTranslate, setCanTranslate] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [noticeWidth, setNoticeWidth] = useState<number>();
   const noticeProbeRef = useRef<HTMLSpanElement>(null);
@@ -151,6 +153,11 @@ const RecordingOverlay: React.FC = () => {
         setCaptureReady(true);
       });
 
+      const unlistenTranslate = await listen<boolean>(
+        "translate-ready",
+        (event) => setCanTranslate(event.payload),
+      );
+
       const unlistenLevel = await listen<number[]>("mic-level", (event) => {
         const newLevels = event.payload as number[];
         // Exponential smoothing across the 16 buckets, then take the first N
@@ -205,6 +212,7 @@ const RecordingOverlay: React.FC = () => {
         unlistenShow();
         unlistenHide();
         unlistenReady();
+        unlistenTranslate();
         unlistenLevel();
         unlistenStream();
         unlistenPhase();
@@ -248,7 +256,9 @@ const RecordingOverlay: React.FC = () => {
 
   const shownNotice = notice && isNoticeState(state) ? notice : null;
   const noticeTitle = shownNotice
-    ? t(noticeDisplay(shownNotice.code).title)
+    ? // News says what it is.
+      (shownNotice.level === "info" && shownNotice.detail) ||
+      t(noticeDisplay(shownNotice.code).title)
     : "";
 
   // CSS can't animate to an intrinsic width, so a notice pill gets a measured one.
@@ -320,6 +330,12 @@ const RecordingOverlay: React.FC = () => {
           className={`sgum ${captureReady ? "ready" : "arming"}`}
           style={{ transform: `scale(${0.8 + Math.min(1, loudness) * 0.45})` }}
         />
+        {showTimer && canTranslate && (
+          <span className="shint">
+            <kbd>{t("overlay.space")}</kbd>
+            {t("overlay.spaceTranslates")}
+          </span>
+        )}
       </div>
       {waveform}
       <div className="sbase-r">
@@ -343,7 +359,11 @@ const RecordingOverlay: React.FC = () => {
 
   const noticeRow = (
     <div className="sbase snotice">
-      <NoticeBadgeIcon className="nglyph" />
+      {shownNotice?.level === "info" ? (
+        <img src={gum} alt="" className="nglyph" />
+      ) : (
+        <NoticeBadgeIcon className="nglyph" />
+      )}
       <span className="nlabel">{noticeTitle}</span>
     </div>
   );
@@ -354,7 +374,10 @@ const RecordingOverlay: React.FC = () => {
   );
   const noticeClass = shownNotice ? `cnotice level-${shownNotice.level}` : "";
   const dismissNotice = shownNotice
-    ? () => commands.dismissOverlayNotice()
+    ? () => {
+        if (shownNotice.level === "info") void commands.showMainWindowCommand();
+        void commands.dismissOverlayNotice();
+      }
     : undefined;
 
   // ---- Live overlay: a pill that sculpts open into a panel ----
@@ -425,7 +448,9 @@ const RecordingOverlay: React.FC = () => {
               ? workingRow(
                   workKind === "polishing"
                     ? t("overlay.processing")
-                    : transcribingLabel,
+                    : workKind === "translating"
+                      ? t("overlay.translating")
+                      : transcribingLabel,
                   true,
                 )
               : listeningRow(open, true)}
