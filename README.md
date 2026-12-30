@@ -10,8 +10,8 @@ Say it, don't type it. Hold a shortcut, talk, and your words appear where your c
 
 | | File | Works on |
 |---|---|---|
-| Mac | `Bubblegum-1.1.1-mac-universal.zip` | macOS 11 or later, Apple Silicon and Intel |
-| Windows | `Bubblegum-1.1.1-windows-x64-setup.exe` | Windows 10 or 11, 64-bit |
+| Mac | `Bubblegum-1.2.0-mac-universal.zip` | macOS 11 or later, Apple Silicon and Intel |
+| Windows | `Bubblegum-1.2.0-windows-x64-setup.exe` | Windows 10 or 11, 64-bit |
 
 ## What it does
 
@@ -41,6 +41,7 @@ Dictate in Persian and press <kbd>Space</kbd> once more when you're done. It is 
 
 - **Holding the shortcut?** Let go of Space only, then press it again. **Hands-free?** Just press Space.
 - **It can stay on your computer.** The translator is a single 2.5 GB download and then works offline. It needs an Apple Silicon Mac or a 64-bit Windows PC, and about 3 GB of free memory while it works.
+- **It says what you meant.** Persian expressions become English ones. On a Mac with Apple Intelligence turned on, a second pass rewrites the sentence the way an English speaker would.
 - **Or use an online service** with your own key. Then the text is sent to that service, never your voice.
 
 ## Notes for your meetings

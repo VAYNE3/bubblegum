@@ -2,7 +2,9 @@
 //! up weekdays and takes everyday Persian idioms word for word.
 
 /// Longest first, so that "شنبه" is never found inside another day.
-const DAYS: [(&str, &str); 7] = [
+const DAYS: [(&str, &str); 9] = [
+    ("پسفردا", "the day after tomorrow"),
+    ("پریروز", "the day before yesterday"),
     ("چهارشنبه", "Wednesday"),
     ("پنجشنبه", "Thursday"),
     ("یکشنبه", "Sunday"),
@@ -13,7 +15,47 @@ const DAYS: [(&str, &str); 7] = [
 ];
 
 /// Part of the words as people say them, and what they mean.
-const IDIOMS: [(&str, &str); 40] = [
+const IDIOMS: [(&str, &str); 80] = [
+    ("دستت طلا", "thank you so much"),
+    ("زحمت کشید", "thanks for going to all that trouble"),
+    ("زحمتت", "sorry to bother you, or thanks for the trouble"),
+    ("جبران می‌کنم", "I owe you one"),
+    ("راه بیا", "to give the speaker a better price"),
+    ("جات خالی", "wish you'd been there"),
+    ("جاتون خالی", "wish you'd been there"),
+    ("با بچه‌ها", "with friends (not children)"),
+    ("دستم بنده", "I'm in the middle of something"),
+    ("رو مخ", "gets on someone's nerves"),
+    ("سرت سلامت", "it's okay, these things happen"),
+    ("دستم خالی", "money's tight"),
+    ("شیرینیش کو", "a joke: so when are you treating us?"),
+    ("می‌پره", "will walk away, will be gone"),
+    ("چشمم آب نمی‌خور", "I doubt it, I don't have high hopes"),
+    ("کم پیدا", "haven't seen you in ages"),
+    ("تو رو خدا", "please, I'm begging you"),
+    ("چه خبر", "what's up, how are things"),
+    ("ردیف", "all good, sorted"),
+    ("این داستانا", "and all that"),
+    ("مبارک", "congratulations"),
+    ("به سلامتی", "congrats, good for you"),
+    ("خیالت راحت", "don't worry about it"),
+    ("دست به سر", "to brush someone off"),
+    ("از دستم در رفت", "it slipped my mind, or I lost my temper"),
+    ("حواسم نبود", "I wasn't paying attention, my bad"),
+    ("کلافه", "fed up, frustrated"),
+    ("به هم ریخت", "messed up, or upset"),
+    ("ته دلم", "deep down"),
+    ("دلم می‌خواد", "I'd love to, I feel like"),
+    ("دلم نمی‌خواد", "I don't want to"),
+    ("بزنیم بیرون", "let's head out"),
+    ("تو ذوق", "looks off, is a letdown"),
+    ("چی به چیه", "what's what, how it works"),
+    ("آخرش", "in the end"),
+    ("برگردون", "give back, or pay back if it is money"),
+    ("ایشالا", "hopefully"),
+    ("ان‌شاءالله", "hopefully"),
+    ("دورت بگرد", "a loving \"you're so sweet\""),
+    ("جیگر", "a loving \"sweetie\""),
     ("دمت گرم", "thanks a lot, you're the best"),
     ("دمتون گرم", "thanks a lot, you're the best"),
     ("دمش گرم", "good for them, they're the best"),
@@ -85,8 +127,11 @@ fn day_at(chars: &[char], day: &str) -> Option<usize> {
     let mut at = 0;
     for (n, letter) in day.chars().enumerate() {
         if n > 0 && matches!(chars.get(at), Some(&(' ' | JOINER))) {
-            // Only the number before "شنبه" may stand apart.
-            if day.chars().skip(n).ne("شنبه".chars()) {
+            // Only the number before "شنبه" may stand apart. "پس فردا" with a
+            // space can also be "so, tomorrow".
+            let rest = &day[day.char_indices().nth(n).map_or(0, |(at, _)| at)..];
+            let joined = rest == "فردا" && chars[at] == JOINER;
+            if rest != "شنبه" && !joined {
                 return None;
             }
             at += 1;
@@ -111,6 +156,23 @@ pub fn notes(text: &str) -> String {
         }
     }
     notes
+}
+
+/// `text` without the "well, look" it opens with: said out loud it buys time,
+/// in English nobody types it.
+pub fn without_opening(text: &str) -> &str {
+    let mut rest = text.trim();
+    loop {
+        let next = ["خب ", "خب،", "خوب ببین", "ببین،", "ببین ببین", "یعنی،"]
+            .iter()
+            .find_map(|filler| rest.strip_prefix(filler));
+        match next {
+            Some(after) if after.chars().filter(|c| c.is_alphabetic()).count() > 3 => {
+                rest = after.trim_start_matches([' ', '،', ',']);
+            }
+            _ => return rest,
+        }
+    }
 }
 
 /// `text` in pieces a small model gets through without losing anything, cut
@@ -152,6 +214,21 @@ mod tests {
             let out = with_english_days(same);
             assert!(out == same || out == "Saturday\u{200C}ها", "{out}");
         }
+    }
+
+    #[test]
+    fn the_day_after_tomorrow_is_not_tomorrow() {
+        assert_eq!(with_english_days("واسه پس‌فردا، چون فردا"), "واسه the day after tomorrow، چون فردا");
+        assert_eq!(with_english_days("پس فردا میام"), "پس فردا میام");
+        assert_eq!(with_english_days("پریروز بود"), "the day before yesterday بود");
+    }
+
+    #[test]
+    fn an_opening_filler_goes_and_the_rest_stays() {
+        assert_eq!(without_opening("خب ببین، فردا میام"), "فردا میام");
+        assert_eq!(without_opening("ببین اوکیه یا نه"), "ببین اوکیه یا نه");
+        assert_eq!(without_opening("خب."), "خب.");
+        assert_eq!(without_opening("خب باشه"), "خب باشه".strip_prefix("خب ").unwrap());
     }
 
     #[test]

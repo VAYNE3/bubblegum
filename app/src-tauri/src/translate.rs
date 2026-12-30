@@ -5,6 +5,7 @@
 
 pub mod local;
 mod persian;
+mod polish;
 mod prompt;
 
 use crate::settings::{
@@ -281,7 +282,9 @@ async fn ask_here(url: &str, key: &str, style: TranslateStyle, text: &str) -> Re
         )
         .await?
         .unwrap_or_default();
-        let done = prompt::finish(style, piece, &prompt::tidy(&answer));
+        let draft = prompt::tidy(&answer);
+        let said = polish::polish(style, &draft).await.unwrap_or(draft);
+        let done = prompt::finish(style, piece, &said);
         if done.is_empty() {
             return Err("The translator said nothing".into());
         }

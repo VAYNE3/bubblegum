@@ -28,7 +28,7 @@ few words as possible without losing any detail."
         }
     };
     let notes = persian::notes(text);
-    let text = persian::with_english_days(text.trim());
+    let text = persian::with_english_days(persian::without_opening(text));
     format!(
         "You are a professional Persian (fa) to English (en) translator. Your goal is to \
 accurately convey the meaning and nuances of the original Persian text while adhering to English \
@@ -122,6 +122,9 @@ fn replace_words(text: &str, from: &str, to: &str) -> String {
 
 const RULES: &str = "You turn what someone dictated in Persian into the English message they \
 would have typed themselves if English were their first language.\n\
+- Start from the point they want to make, not from their sentence. Reorder, merge and drop \
+freely, and use the phrases and the tone an English speaker would use to get that point across. \
+Persian sentence structure must not show.\n\
 - Say what they mean, not word for word. Idioms and taarof become what an English speaker says \
 in that moment: \"دمت گرم\" is thanks or you're the best, \"خسته نباشید\" is a hello or good \
 work, \"قربونت\" is a warm thanks or bye.\n\

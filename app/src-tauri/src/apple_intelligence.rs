@@ -38,6 +38,8 @@ pub enum Shape {
     Free = 1,
     /// A recording's summary, in Markdown.
     Summary = 2,
+    /// The user's own words, said another way.
+    Reworded = 3,
 }
 
 /// Process text with Apple Intelligence using separate system prompt and user content

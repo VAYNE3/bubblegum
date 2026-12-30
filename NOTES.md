@@ -68,10 +68,13 @@ later update, and without the certificate Macs ask for all permissions again. Ke
 - Translation runs TranslateGemma 4B in llama.cpp. Gemma 4 E2B was tried first and got amounts and days wrong. The model
   only follows its own short prompt format, so weekdays and idioms are handled in `translate/persian.rs`. To read what it
   makes of real sentences, see `read_translations` in `translate.rs`.
+- It keeps the shape of the Persian sentence, and examples or a second prompt only confuse it. So `translate/polish.rs`
+  has Apple's model reword the English (about half a second), and `same_facts` throws the new text away when a number,
+  day, name, question or "not" went missing. Without Apple Intelligence the first translation is typed.
 
 ## Not tested yet
 
-- The extra press of Space with a real keyboard, and the translator on Windows.
+- The translator on Windows.
 - Translating through an online service: it needs somebody's key.
 - Pasting into other apps and Voice Edit: they need the Accessibility permission.
 - Notes on a real call, on an Intel Mac, and sound recording on a real Windows PC.

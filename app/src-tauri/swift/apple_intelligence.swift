@@ -141,6 +141,17 @@ public func processTextWithSystemPrompt(
             var output: String
 
             switch shape {
+            case 3:
+                // It only rewords what the user said, so it may be about
+                // anything, and the same words should give the same answer.
+                let session = LanguageModelSession(
+                    model: SystemLanguageModel(guardrails: .permissiveContentTransformations),
+                    instructions: swiftSystemPrompt
+                )
+                output = try await session.respond(
+                    to: swiftUserContent,
+                    options: GenerationOptions(sampling: .greedy)
+                ).content
             case 1:
                 output = try await session.respond(to: swiftUserContent).content
             case 2:
