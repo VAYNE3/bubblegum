@@ -65,8 +65,14 @@ later update, and without the certificate Macs ask for all permissions again. Ke
   Conversational error with that setting: 14.2%.
 - The whole app is GPL-3.0-or-later because of tinyasr.
 
+- Translation runs TranslateGemma 4B in llama.cpp. Gemma 4 E2B was tried first and got amounts and days wrong. The model
+  only follows its own short prompt format, so weekdays and idioms are handled in `translate/persian.rs`. To read what it
+  makes of real sentences, see `read_translations` in `translate.rs`.
+
 ## Not tested yet
 
+- The extra press of Space with a real keyboard, and the translator on Windows.
+- Translating through an online service: it needs somebody's key.
 - Pasting into other apps and Voice Edit: they need the Accessibility permission.
 - Notes on a real call, on an Intel Mac, and sound recording on a real Windows PC.
 - Automatic updates on Windows. On a Mac they were tried end to end: on quitting and while idle.
