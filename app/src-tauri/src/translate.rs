@@ -4,6 +4,7 @@
 //! Smart Edit.
 
 pub mod local;
+mod persian;
 mod prompt;
 
 use crate::settings::{
@@ -231,8 +232,7 @@ pub async fn translate(app: &AppHandle, text: &str) -> Option<String> {
             }
             TranslateEngine::Local => {
                 let server = local::server(app).await?;
-                let provider = on_this_computer(&server.url);
-                ask(&provider, server.key.clone(), "local", style, text).await
+                ask_here(&server.url, &server.key, style, text).await
             }
         }
     };
@@ -264,6 +264,31 @@ fn on_this_computer(url: &str) -> PostProcessProvider {
         supports_structured_output: false,
         api_format: PostProcessApiFormat::OpenAi,
     }
+}
+
+async fn ask_here(url: &str, key: &str, style: TranslateStyle, text: &str) -> Result<String, String> {
+    let provider = on_this_computer(url);
+    let mut out: Vec<String> = Vec::new();
+    for piece in persian::pieces(text) {
+        let answer = crate::llm_client::send_chat_completion_with_schema(
+            &provider,
+            key.into(),
+            "local",
+            prompt::for_this_computer(style, piece),
+            None,
+            None,
+            true,
+        )
+        .await?
+        .unwrap_or_default();
+        let done = prompt::finish(style, piece, &prompt::tidy(&answer));
+        if done.is_empty() {
+            return Err("The translator said nothing".into());
+        }
+        out.push(done);
+    }
+    let gap = if style == TranslateStyle::GenZ { ", " } else { " " };
+    Ok(out.join(gap))
 }
 
 async fn ask(
@@ -396,13 +421,13 @@ mod tests {
     #[ignore = "needs a running translator"]
     async fn read_translations() {
         use TranslateStyle::*;
-        let provider = on_this_computer(&std::env::var("TRANSLATE_URL").unwrap());
+        let url = std::env::var("TRANSLATE_URL").unwrap();
         let lines = std::fs::read_to_string(std::env::var("TRANSLATE_LINES").unwrap()).unwrap();
         for line in lines.lines() {
             println!("\n{line}");
             for style in [GenZ, Casual, Friendly, Professional, Direct] {
                 let started = Instant::now();
-                let text = ask(&provider, "test".into(), "local", style, line).await;
+                let text = ask_here(&url, "test", style, line).await;
                 println!("  {style:?} {:.1?}: {}", started.elapsed(), text.unwrap());
             }
         }

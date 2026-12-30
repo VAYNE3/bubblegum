@@ -10,6 +10,7 @@ use sha2::{Digest, Sha256};
 use specta::Type;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager, State};
@@ -47,12 +48,17 @@ const fn engine() -> Option<File> {
     }
 }
 
-const MODEL_FILE: &str = "gemma-4-E2B-it-qat-UD-Q2_K_XL.gguf";
+const MODEL_FILE: &str = "translategemma-4b-it.Q4_K_M.gguf";
 const MODEL: File = File {
-    url: "https://huggingface.co/unsloth/gemma-4-E2B-it-qat-mobile-GGUF/resolve/46af839dc23aceb4b965ab640dae7fc1bea39bba/gemma-4-E2B-it-qat-UD-Q2_K_XL.gguf",
-    size: 2_186_186_784,
-    sha256: "0a5bbc20f91f92da96ab4870fa71b356c45b8500a7b8b9c3e0eb48359b72da28",
+    url: "https://huggingface.co/mradermacher/translategemma-4b-it-GGUF/resolve/d37868f759d2f817a43d28dd80cf9f982ffa62fd/translategemma-4b-it.Q4_K_M.gguf",
+    size: 2_489_909_760,
+    sha256: "81200d03e843d2ec1ece6eeafe7d13cb6e5211e1fcd336ade55790b683a08330",
 };
+
+/// The model's own template only takes a language pair, with no room for a
+/// style. This is the plain form underneath it.
+const TEMPLATE: &str = "{{ bos_token }}{% for m in messages %}<start_of_turn>{{ m['role'] }}\n\
+{{ m['content'] | trim }}<end_of_turn>\n{% endfor %}<start_of_turn>model\n";
 
 const SERVER: &str = if cfg!(windows) { "llama-server.exe" } else { "llama-server" };
 
@@ -201,16 +207,40 @@ impl Translator {
 }
 
 /// `true`: all there and checked. `false`: cancelled; it goes on from here
-/// next time.
+/// next time. A broken connection is picked up again for as long as that
+/// brings more of the file.
 async fn fetch(
     file: &File,
     to: &Path,
     cancel: &CancellationToken,
     progress: &(dyn Fn(u64) + Send + Sync),
 ) -> Result<bool, String> {
-    download_file(file.url, to, file.size, file.sha256, cancel, progress)
-        .await
-        .map_err(|e| e.to_string())
+    const TRIES: u32 = 8;
+    let there = || std::fs::metadata(to).map_or(0, |file| file.len());
+    let most = AtomicU64::new(0);
+    let progress = |got: u64| {
+        most.fetch_max(got, Ordering::Relaxed);
+        progress(got);
+    };
+    let mut idle = 0;
+    loop {
+        let before = there();
+        let error =
+            match download_file(file.url, to, file.size, file.sha256, cancel, &progress).await {
+                Ok(done) => return Ok(done),
+                Err(e) => e.to_string(),
+            };
+        idle = if there() > before { 0 } else { idle + 1 };
+        // It all came and was wrong: more of the same won't help.
+        if idle >= TRIES || most.load(Ordering::Relaxed) >= file.size {
+            return Err(error);
+        }
+        warn!("The download broke off, going on: {error}");
+        tokio::select! {
+            () = cancel.cancelled() => return Ok(false),
+            () = tokio::time::sleep(Duration::from_secs(1 + 3 * u64::from(idle))) => {}
+        }
+    }
 }
 
 /// The first file called `name` in `dir` or the folders in it.
@@ -275,7 +305,8 @@ async fn start(program: &Path, model: &Path) -> Result<Server, String> {
         .arg("--model")
         .arg(model)
         .args(["--host", "127.0.0.1", "--port", &port.to_string()])
-        .args(["--ctx-size", "16384", "--parallel", "1", "--temp", "0.4"])
+        .args(["--ctx-size", "4096", "--parallel", "1", "--temp", "0"])
+        .args(["--chat-template", TEMPLATE])
         .args(["--reasoning", "off", "--no-webui", "--cache-ram", "0"])
         .env("LLAMA_API_KEY", &key)
         .stdin(Stdio::piped())
@@ -441,4 +472,22 @@ pub async fn remove_translator(
     }
     translator.set(&app, translator.on_disk());
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    #[ignore = "downloads the engine, 18 to 32 MB"]
+    async fn the_engine_downloads_and_unpacks() {
+        let dir = tempfile::tempdir().unwrap();
+        let (archive, to) = (dir.path().join("engine.partial"), dir.path().join(ENGINE_DIR));
+        let cancel = CancellationToken::new();
+        assert!(fetch(&ENGINE.unwrap(), &archive, &cancel, &|_| ()).await.unwrap());
+        unpack(&archive, &to).unwrap();
+        let program = find(&to, SERVER).unwrap();
+        let out = Command::new(program).arg("--version").output().unwrap();
+        assert!(out.status.success(), "{out:?}");
+    }
 }

@@ -40,7 +40,7 @@ Hold the shortcut and talk, or tap it to go hands-free. It is <kbd>Option</kbd> 
 Dictate in Persian and press <kbd>Space</kbd> once more when you're done. It is typed in English that sounds like you wrote it: Gen Z, Casual, Friendly, Professional or Short.
 
 - **Holding the shortcut?** Let go of Space only, then press it again. **Hands-free?** Just press Space.
-- **It can stay on your computer.** The translator is a single 2.2 GB download and then works offline. It needs an Apple Silicon Mac or a 64-bit Windows PC, and about 3 GB of free memory while it works.
+- **It can stay on your computer.** The translator is a single 2.5 GB download and then works offline. It needs an Apple Silicon Mac or a 64-bit Windows PC, and about 3 GB of free memory while it works.
 - **Or use an online service** with your own key. Then the text is sent to that service, never your voice.
 
 ## Notes for your meetings

@@ -1,6 +1,124 @@
 //! What the translator is told, and the last touch on what it says.
 
-use super::TranslateStyle;
+use super::{persian, TranslateStyle};
+
+/// The format the model on this computer was trained on, with a line about
+/// the style. Longer instructions only confuse it.
+pub fn for_this_computer(style: TranslateStyle, text: &str) -> String {
+    let how = match style {
+        TranslateStyle::GenZ => {
+            "The text is a message to a close friend. Write the translation in Gen Z texting \
+slang (ngl, fr, lowkey, tbh, bro, gonna), all lowercase, no periods."
+        }
+        TranslateStyle::Casual => {
+            "The text is a message to a friend. Translate it into relaxed, everyday American \
+English with contractions, the way people really text (gonna, wanna, kinda, yeah)."
+        }
+        TranslateStyle::Friendly => {
+            "The text is a message to someone the speaker likes but doesn't know well. Translate \
+it into warm, friendly, natural American English with contractions."
+        }
+        TranslateStyle::Professional => {
+            "The text is a message to a colleague. Translate it into polite, natural, plain \
+business English with contractions."
+        }
+        TranslateStyle::Direct => {
+            "Translate it into short, direct, plain American English with contractions, using as \
+few words as possible without losing any detail."
+        }
+    };
+    let notes = persian::notes(text);
+    let text = persian::with_english_days(text.trim());
+    format!(
+        "You are a professional Persian (fa) to English (en) translator. Your goal is to \
+accurately convey the meaning and nuances of the original Persian text while adhering to English \
+grammar, vocabulary, and cultural sensitivities. {how}{notes}\nProduce only the English \
+translation, without any additional explanations or commentary. Please translate the following \
+Persian text into English:\n\n\n{text}"
+    )
+}
+
+/// The last touch for a style, on what the model on this computer wrote.
+pub fn finish(style: TranslateStyle, said: &str, text: &str) -> String {
+    let mut text = if said.contains('\n') {
+        text.to_string()
+    } else {
+        on_one_line(text)
+    };
+    if style == TranslateStyle::GenZ {
+        text = texted(&text);
+    }
+    text
+}
+
+/// A new line in a chat box may send half the message.
+fn on_one_line(text: &str) -> String {
+    let mut out = String::new();
+    for line in text.lines().map(str::trim).filter(|line| !line.is_empty()) {
+        if out.ends_with(char::is_alphanumeric) {
+            out.push(',');
+        }
+        if !out.is_empty() {
+            out.push(' ');
+        }
+        out.push_str(line);
+    }
+    out
+}
+
+/// Longer ones first where one starts another.
+const TEXTED: [(&str, &str); 14] = [
+    ("i am not going to lie", "ngl"),
+    ("not going to lie", "ngl"),
+    ("to be honest", "tbh"),
+    ("i don't know", "idk"),
+    ("right now", "rn"),
+    ("going to go", "gonna go"),
+    ("want to", "wanna"),
+    ("have to", "gotta"),
+    ("got to", "gotta"),
+    ("kind of", "kinda"),
+    ("tomorrow", "tmrw"),
+    ("because", "cuz"),
+    ("please", "pls"),
+    ("really", "rly"),
+];
+
+/// How it looks typed on a phone: small letters, a few short forms, no full
+/// stop at the end. Names like API or iPhone keep their capitals.
+fn texted(text: &str) -> String {
+    let mut out: Vec<String> = Vec::new();
+    for word in text.split(' ') {
+        let shape: String = word.chars().filter(|c| c.is_alphabetic()).collect();
+        let inner = shape.chars().skip(1).any(char::is_uppercase);
+        let keep = inner && shape != "OMG" || word.contains("://") || word.contains('@');
+        out.push(if keep { word.into() } else { word.to_lowercase() });
+    }
+    let mut text = out.join(" ");
+    for (long, short) in TEXTED {
+        text = replace_words(&text, long, short);
+    }
+    let end = text.trim_end();
+    match end.strip_suffix('.') {
+        Some(rest) if !rest.ends_with('.') => rest.to_string(),
+        _ => end.to_string(),
+    }
+}
+
+/// Only whole words.
+fn replace_words(text: &str, from: &str, to: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(at) = rest.find(from) {
+        let end = at + from.len();
+        let word = |c: Option<char>| c.is_some_and(|c| c.is_alphanumeric() || c == '\'');
+        let whole = !word(rest[..at].chars().next_back()) && !word(rest[end..].chars().next());
+        out.push_str(&rest[..at]);
+        out.push_str(if whole { to } else { from });
+        rest = &rest[end..];
+    }
+    out + rest
+}
 
 const RULES: &str = "You turn what someone dictated in Persian into the English message they \
 would have typed themselves if English were their first language.\n\
@@ -100,13 +218,27 @@ pub fn tidy(answer: &str) -> String {
         .replace('\u{2026}', "...")
         .replace(['\u{00A0}', '\u{202F}', '\u{2009}'], " ")
         .replace(['\u{2010}', '\u{2011}'], "-");
-    text = without_dashes(&text);
+    text = without_semicolons(&without_dashes(&text));
     let trimmed = text.trim();
     let inner = trimmed
         .strip_prefix('"')
         .and_then(|rest| rest.strip_suffix('"'))
         .filter(|inner| !inner.contains('"'));
     inner.unwrap_or(trimmed).trim().to_string()
+}
+
+/// People text in sentences.
+fn without_semicolons(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut parts = text.split("; ");
+    out.push_str(parts.next().unwrap_or_default());
+    for part in parts {
+        out.push_str(". ");
+        let mut chars = part.chars();
+        out.extend(chars.next().into_iter().flat_map(char::to_uppercase));
+        out.push_str(chars.as_str());
+    }
+    out
 }
 
 /// A dash between words becomes a comma, one between numbers a hyphen.
@@ -165,6 +297,7 @@ mod tests {
         assert_eq!(tidy("I'm in - see you"), "I'm in, see you");
         assert_eq!(tidy("a well-known co-worker"), "a well-known co-worker");
         assert_eq!(tidy("one —\ntwo"), "one\ntwo");
+        assert_eq!(tidy("I'm tired; it's late."), "I'm tired. It's late.");
     }
 
     #[test]
@@ -173,6 +306,18 @@ mod tests {
         assert_eq!(tidy("He said \"no\""), "He said \"no\"");
         assert_eq!(tidy(" <text>hi</text>\n"), "hi");
         assert_eq!(tidy("\"a\" and \"b\""), "\"a\" and \"b\"");
+    }
+
+    #[test]
+    fn gen_z_is_typed_like_on_a_phone() {
+        let out = |text| finish(TranslateStyle::GenZ, "", text);
+        assert_eq!(out("I really want to go tomorrow."), "i rly wanna go tmrw");
+        assert_eq!(out("The API is up, tell Sara."), "the API is up, tell sara");
+        assert_eq!(out("Wait..."), "wait...");
+        assert_eq!(out("that was lit\nwanna go again"), "that was lit, wanna go again");
+        assert_eq!(finish(TranslateStyle::Casual, "", "I want to."), "I want to.");
+        assert_eq!(finish(TranslateStyle::Casual, "", "Hi Sam,\n\nThanks."), "Hi Sam, Thanks.");
+        assert_eq!(finish(TranslateStyle::Casual, "a\nb", "a\nb"), "a\nb");
     }
 
     #[test]
