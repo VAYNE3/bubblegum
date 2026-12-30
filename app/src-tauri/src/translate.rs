@@ -222,67 +222,77 @@ fn modifier_down() -> bool {
 /// `text` in English, in the user's style. `None`: it couldn't be done.
 pub async fn translate(app: &AppHandle, text: &str) -> Option<String> {
     let settings = settings::get_settings(app);
+    let style = settings.translate_style;
     let work = async {
-        let (provider, key, model, _server) = match settings.translate_engine {
+        match settings.translate_engine {
             TranslateEngine::Online => {
                 let (provider, key, model) = online(&settings).ok_or("No service is set up")?;
-                (provider.clone(), key, model, None)
+                ask(provider, key, &model, style, text).await
             }
             TranslateEngine::Local => {
                 let server = local::server(app).await?;
-                let provider = PostProcessProvider {
-                    // The kind that is told not to think out loud.
-                    id: "custom".into(),
-                    label: String::new(),
-                    base_url: server.url.clone(),
-                    allow_base_url_edit: false,
-                    models_endpoint: None,
-                    supports_structured_output: false,
-                    api_format: PostProcessApiFormat::OpenAi,
-                };
-                (provider, server.key.clone(), "local".into(), Some(server))
+                let provider = on_this_computer(&server.url);
+                ask(&provider, server.key.clone(), "local", style, text).await
             }
-        };
-        let instructions = prompt::instructions(settings.translate_style);
-        let material = prompt::material(text);
-        if provider.api_format == PostProcessApiFormat::OpenAi {
-            let quiet = matches!(provider.id.as_str(), "custom" | "openrouter");
-            crate::llm_client::send_chat_completion_with_schema(
-                &provider,
-                key,
-                &model,
-                material,
-                Some(instructions),
-                None,
-                quiet,
-            )
-            .await
-        } else {
-            crate::llm_client::send_chat_completion(
-                &provider,
-                key,
-                &model,
-                format!("{instructions}\n\n{material}"),
-                false,
-            )
-            .await
         }
     };
     let started = Instant::now();
-    let answer = match tokio::time::timeout(TIMEOUT, work).await {
-        Ok(Ok(answer)) => answer.unwrap_or_default(),
+    match tokio::time::timeout(TIMEOUT, work).await {
+        Ok(Ok(text)) => {
+            debug!("Translated in {:?}", started.elapsed());
+            (!text.is_empty()).then_some(text)
+        }
         Ok(Err(e)) => {
             warn!("Translating failed: {e}");
-            return None;
+            None
         }
         Err(_) => {
             warn!("Translating took longer than {TIMEOUT:?}");
-            return None;
+            None
         }
+    }
+}
+
+fn on_this_computer(url: &str) -> PostProcessProvider {
+    PostProcessProvider {
+        // The kind that is told not to think out loud.
+        id: "custom".into(),
+        label: String::new(),
+        base_url: url.into(),
+        allow_base_url_edit: false,
+        models_endpoint: None,
+        supports_structured_output: false,
+        api_format: PostProcessApiFormat::OpenAi,
+    }
+}
+
+async fn ask(
+    provider: &PostProcessProvider,
+    key: String,
+    model: &str,
+    style: TranslateStyle,
+    text: &str,
+) -> Result<String, String> {
+    let instructions = prompt::instructions(style);
+    let material = prompt::material(text);
+    let answer = if provider.api_format == PostProcessApiFormat::OpenAi {
+        let quiet = matches!(provider.id.as_str(), "custom" | "openrouter");
+        crate::llm_client::send_chat_completion_with_schema(
+            provider,
+            key,
+            model,
+            material,
+            Some(instructions),
+            None,
+            quiet,
+        )
+        .await?
+    } else {
+        let all = format!("{instructions}\n\n{material}");
+        crate::llm_client::send_chat_completion(provider, key, model, all, false).await?
     };
-    let text = prompt::tidy(crate::actions::strip_think_block(&answer));
-    debug!("Translated in {:?}", started.elapsed());
-    (!text.is_empty()).then_some(text)
+    let answer = answer.unwrap_or_default();
+    Ok(prompt::tidy(crate::actions::strip_think_block(&answer)))
 }
 
 /// What the settings page needs to know.
@@ -376,5 +386,25 @@ mod tests {
             .post_process_api_keys
             .insert("openai".into(), "test".into());
         assert!(online(&settings).is_some());
+    }
+
+    /// To read what a model makes of real sentences, after changing it or the
+    /// prompt: start llama-server, put one sentence a line in a file, then
+    /// `TRANSLATE_URL=http://127.0.0.1:8080/v1 TRANSLATE_LINES=file cargo test
+    /// --lib read_translations -- --ignored --nocapture`.
+    #[tokio::test]
+    #[ignore = "needs a running translator"]
+    async fn read_translations() {
+        use TranslateStyle::*;
+        let provider = on_this_computer(&std::env::var("TRANSLATE_URL").unwrap());
+        let lines = std::fs::read_to_string(std::env::var("TRANSLATE_LINES").unwrap()).unwrap();
+        for line in lines.lines() {
+            println!("\n{line}");
+            for style in [GenZ, Casual, Friendly, Professional, Direct] {
+                let started = Instant::now();
+                let text = ask(&provider, "test".into(), "local", style, line).await;
+                println!("  {style:?} {:.1?}: {}", started.elapsed(), text.unwrap());
+            }
+        }
     }
 }

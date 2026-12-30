@@ -12,6 +12,7 @@ export const WhatsNewGate: React.FC = () => {
   const [note, setNote] = useState<ReleaseNote | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const dismissedVersionRef = useRef<string | null>(null);
+  const told = useRef(false);
 
   useEffect(() => {
     if (isLoading || !settings || !settings.show_whats_new_on_update) {
@@ -65,16 +66,17 @@ export const WhatsNewGate: React.FC = () => {
   // opens the window, where this is waiting.
   useEffect(() => {
     if (!note || !isOpen) return;
-    let told = false;
+    let current = true;
     const unlisten = events.transcriptionCompleteEvent.listen(({ payload }) => {
-      if (told || payload.outcome !== "typed") return;
+      if (told.current || payload.outcome !== "typed") return;
       setTimeout(async () => {
-        if (told || (await getCurrentWindow().isVisible())) return;
-        told = await commands.announceNews(headline(note));
+        if (await getCurrentWindow().isVisible()) return;
+        if (!current || told.current) return;
+        told.current = await commands.announceNews(headline(note));
       }, 900);
     });
     return () => {
-      told = true;
+      current = false;
       void unlisten.then((stop) => stop());
     };
   }, [note, isOpen]);
