@@ -3,6 +3,8 @@ import { type } from "@tauri-apps/plugin-os";
 export interface ReleaseNote {
   version: string;
   markdown: string;
+  /** Every version these notes are about, oldest first. */
+  covers: string[];
 }
 
 interface ReleaseNoteRecord {
@@ -112,18 +114,29 @@ export const findReleaseNoteToShow = ({
   if (!parseVersion(currentVersion)) return null;
 
   const hasValidLastSeenVersion = parseVersion(lastSeenVersion) !== null;
-  const candidate = releaseNotesForPlatform()
+  const unseen = releaseNotesForPlatform()
     .filter((note) => compareVersions(note.version, currentVersion) <= 0)
     .filter(
       (note) =>
         !hasValidLastSeenVersion ||
         compareVersions(note.version, lastSeenVersion) > 0,
     )
-    .sort((a, b) => compareVersions(b.version, a.version))[0];
+    .sort((a, b) => compareVersions(a.version, b.version));
 
-  if (!candidate) return null;
+  const newest = unseen[unseen.length - 1];
+  if (!newest) return null;
 
-  return candidate;
+  // A small fix must not hide the big news before it from someone who skipped
+  // that version: 1.2.0's notes come first, then 1.2.1's.
+  const family = (version: string) => parseVersion(version)?.slice(0, 2).join();
+  const notes = unseen.filter(
+    (note) => family(note.version) === family(newest.version),
+  );
+  return {
+    version: newest.version,
+    markdown: notes.map((note) => note.markdown.trim()).join("\n\n"),
+    covers: notes.map((note) => note.version),
+  };
 };
 
 export const findLatestReleaseNote = (): ReleaseNote | null => {
@@ -133,7 +146,7 @@ export const findLatestReleaseNote = (): ReleaseNote | null => {
 
   if (!candidate) return null;
 
-  return candidate;
+  return { ...candidate, covers: [candidate.version] };
 };
 
 /** What a note is about, in a line: its first heading. */

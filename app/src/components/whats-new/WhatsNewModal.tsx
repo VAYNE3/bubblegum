@@ -21,7 +21,7 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({
   onDismiss,
 }) => {
   const { t } = useTranslation();
-  const Guide = GUIDES[note.version];
+  const Guide = note.covers.map((version) => GUIDES[version]).find(Boolean);
 
   return (
     <Dialog
