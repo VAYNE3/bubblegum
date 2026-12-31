@@ -1,6 +1,6 @@
 import tzf,torch,numpy as np,sys,time
 from zap import *
-m=tzf.load('../models/fa.tzf'); tzf.save(m,'/tmp/claude-501/rt.tzf'); print('roundtrip exact',open('../models/fa.tzf','rb').read()==open('/tmp/claude-501/rt.tzf','rb').read())
+m=tzf.load('../models/fa.tzf'); tzf.save(m,'/tmp/rt.tzf'); print('roundtrip exact',open('../models/fa.tzf','rb').read()==open('/tmp/rt.tzf','rb').read())
 z=Zap(m).eval(); print(m['pieces'][:20],len(m['pieces']))
 R=dict(l.rstrip('\n').split('\t') for l in open('../data/radio.ref'))
 for l in open('../data/radio.list').read().split('\n')[1:9]:

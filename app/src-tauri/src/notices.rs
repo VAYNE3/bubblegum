@@ -1,5 +1,5 @@
-//! Notices: how Handy reports a failure that happens in the background.
-//! [`raise`] is the one way to do it; see "Error notices" in `AGENTS.md` for
+//! Notices: how Bubblegum reports a failure that happens in the background.
+//! [`raise`] is the one way to do it; see "Error notices" in `DEVELOPMENT.md` for
 //! how to add one.
 //!
 //! A dictation notice replaces the overlay, so a failure site calls [`raise`]
@@ -19,7 +19,7 @@ use tauri_specta::Event;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "lowercase")]
 pub enum NoticeLevel {
-    /// Nothing came out, or Handy can't do its job.
+    /// Nothing came out, or Bubblegum can't do its job.
     Error,
     /// The user got a result, but not the one they set up.
     Warning,

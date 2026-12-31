@@ -114,7 +114,7 @@ impl SpeechScorer for SileroVad {
 mod tests {
     use super::*;
 
-    /// Needs the bundled model (see AGENTS.md); run with `--ignored`.
+    /// Needs the bundled model (see DEVELOPMENT.md); run with `--ignored`.
     #[test]
     #[ignore]
     fn scores_the_same_in_pieces_and_frame_by_frame() {

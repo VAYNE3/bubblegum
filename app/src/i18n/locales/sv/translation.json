@@ -103,7 +103,7 @@
       "title": "Tala i stället för att skriva, i vilken app som helst",
       "subtitle": "Välj språken du kommer att diktera på",
       "languagesLabel": "Språk",
-      "noMatch": "Inget språk matchar ”{{query}}”. Handys modeller täcker cirka 100 språk, fler finns i inställningarna.",
+      "noMatch": "Inget språk matchar ”{{query}}”. Bubblegums modeller täcker cirka 100 språk, fler finns i inställningarna.",
       "appLanguage": "Appspråk",
       "menusIn": "Menyer på <b>{{language}}</b>",
       "chinese": {
@@ -903,14 +903,9 @@
         "description": "Plats där Bubblegum lagrar sina data"
       },
       "sourceCode": {
-        "title": "Built on Handy",
-        "description": "Bubblegum is a redesigned version of the open-source app Handy. See the original code",
+        "title": "Source Code",
+        "description": "Bubblegum is open source. See the code and the licences",
         "button": "Visa på GitHub"
-      },
-      "supportDevelopment": {
-        "title": "Support Handy",
-        "description": "Help the people who make Handy, the app Bubblegum is built on",
-        "button": "Donera"
       },
       "acknowledgments": {
         "title": "Tack till",

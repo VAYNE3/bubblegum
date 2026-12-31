@@ -903,14 +903,9 @@
         "description": "Cartella in cui Bubblegum salva i dati"
       },
       "sourceCode": {
-        "title": "Built on Handy",
-        "description": "Bubblegum is a redesigned version of the open-source app Handy. See the original code",
+        "title": "Source Code",
+        "description": "Bubblegum is open source. See the code and the licences",
         "button": "Vedi su GitHub"
-      },
-      "supportDevelopment": {
-        "title": "Support Handy",
-        "description": "Help the people who make Handy, the app Bubblegum is built on",
-        "button": "Dona"
       },
       "acknowledgments": {
         "title": "Ringraziamenti",

@@ -103,7 +103,7 @@
       "title": "Tal i stedet for at skrive, i enhver app",
       "subtitle": "Vælg de sprog, du vil diktere på",
       "languagesLabel": "Sprog",
-      "noMatch": "Intet sprog matcher »{{query}}«. Handys modeller dækker omkring 100 sprog; flere findes i indstillingerne.",
+      "noMatch": "Intet sprog matcher »{{query}}«. Bubblegums modeller dækker omkring 100 sprog; flere findes i indstillingerne.",
       "appLanguage": "Appens sprog",
       "menusIn": "Menuer på <b>{{language}}</b>",
       "chinese": {
@@ -903,21 +903,16 @@
         "description": "Placering, hvor Bubblegum gemmer sine data"
       },
       "sourceCode": {
-        "title": "Built on Handy",
-        "description": "Bubblegum is a redesigned version of the open-source app Handy. See the original code",
+        "title": "Source Code",
+        "description": "Bubblegum is open source. See the code and the licences",
         "button": "Vis på GitHub"
-      },
-      "supportDevelopment": {
-        "title": "Support Handy",
-        "description": "Help the people who make Handy, the app Bubblegum is built on",
-        "button": "Donér"
       },
       "acknowledgments": {
         "title": "Anerkendelser",
         "ggml": {
           "title": "ggml",
           "description": "Højtydende tensor-bibliotek til maskinlæringsinferens på enheden",
-          "details": "Handys lokale tale-til-tekst funktionalitet er bygget på transcribe.cpp og ggml. Tak for det fantastiske arbejde af Georgi Gerganov og bidragyderne."
+          "details": "Bubblegums lokale tale-til-tekst funktionalitet er bygget på transcribe.cpp og ggml. Tak for det fantastiske arbejde af Georgi Gerganov og bidragyderne."
         },
         "tinyasr": {
           "description": "Persian speech recognition engine that runs on the device",

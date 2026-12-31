@@ -28,7 +28,7 @@ export const suggestedLanguages = (): string[] => {
   return [...new Set(["fa", "en", ...known])];
 };
 
-/** The Chinese characters Handy writes. */
+/** The Chinese characters Bubblegum writes. */
 export type ChineseScriptChoice = "zh-Hans" | "zh-Hant" | "zh-HK";
 
 export const CHINESE_SCRIPTS: {

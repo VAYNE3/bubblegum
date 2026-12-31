@@ -903,14 +903,9 @@
         "description": "המיקום שבו Bubblegum שומר את הנתונים שלו"
       },
       "sourceCode": {
-        "title": "Built on Handy",
-        "description": "Bubblegum is a redesigned version of the open-source app Handy. See the original code",
+        "title": "Source Code",
+        "description": "Bubblegum is open source. See the code and the licences",
         "button": "צפה ב-GitHub"
-      },
-      "supportDevelopment": {
-        "title": "Support Handy",
-        "description": "Help the people who make Handy, the app Bubblegum is built on",
-        "button": "תרומה"
       },
       "acknowledgments": {
         "title": "תודות",

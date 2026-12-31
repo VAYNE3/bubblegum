@@ -903,14 +903,9 @@
         "description": "Bubblegum가 데이터를 저장하는 위치"
       },
       "sourceCode": {
-        "title": "Built on Handy",
-        "description": "Bubblegum is a redesigned version of the open-source app Handy. See the original code",
+        "title": "Source Code",
+        "description": "Bubblegum is open source. See the code and the licences",
         "button": "GitHub에서 보기"
-      },
-      "supportDevelopment": {
-        "title": "Support Handy",
-        "description": "Help the people who make Handy, the app Bubblegum is built on",
-        "button": "후원하기"
       },
       "acknowledgments": {
         "title": "감사의 말",

@@ -2,7 +2,6 @@
 name = "handy"
 version = "1.2.0"
 description = "Bubblegum"
-authors = ["cjpais"]
 edition = "2021"
 license = "GPL-3.0-or-later"
 default-run = "handy"
@@ -214,7 +213,7 @@ transcribe-cpp = { version = "0.6.0", default-features = false, features = [
 # tao #1231 (removed window subclassing), which left the thread event target's
 # WNDPROC falling through to DefSubclassProc. On a no-longer-subclassed window
 # that returns 0, so WM_QUERYENDSESSION answered FALSE and vetoed Windows
-# shutdown (Handy #1710). `handy` = 07f3742b + a cherry-pick of tao #1274
+# shutdown (issue #1710). `handy` = 07f3742b + a cherry-pick of tao #1274
 # (DefSubclassProc → DefWindowProcW). Repoint at upstream once #1274 merges.
 #
 # tao-macros must be patched to the SAME rev even though nothing here depends on

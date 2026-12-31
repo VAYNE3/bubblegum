@@ -7,7 +7,7 @@ The interface is English only. Persian is only something the app hears and types
 
 | Path | What |
 |---|---|
-| `app/` | The app. Its own rules are in `app/AGENTS.md` |
+| `app/` | The app. Its own rules are in `app/DEVELOPMENT.md` |
 | `app/src-tauri/src/engine_supervisor/duo.rs` | The two engines side by side |
 | `app/src-tauri/crates/tinyasr/` | Persian engine used by the app. `tinyasr/` is an identical copy used by `bench/`: change both |
 | `app/src-tauri/resources/bubblegum/` | Bundled models (`fa.tzf`, `en-fa.tzf`) |

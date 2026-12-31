@@ -8,7 +8,7 @@ interface NoticeDisplay {
   explanation?: (t: TFunction) => string;
 }
 
-// See "Error notices" in AGENTS.md for how to add a code.
+// See "Error notices" in DEVELOPMENT.md for how to add a code.
 const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
   TranscriptionFailed: {
     title: "errors.transcriptionFailedTitle",

@@ -431,7 +431,7 @@ pub fn speech_threshold(backend: VadBackend) -> f32 {
     }
 }
 
-/// A fresh detector for `backend`, without Handy's smoothing: what a
+/// A fresh detector for `backend`, without Bubblegum's smoothing: what a
 /// recording's VAD wraps, and what scores audio for long-form chunking, so
 /// every path uses the selected backend.
 pub fn create_detector(
